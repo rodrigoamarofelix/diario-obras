@@ -311,11 +311,19 @@
 
     // Filtrar materiais pelo tipo da atividade
     function filtrarMateriaisPorTipo(tipo) {
+        console.log('🔍 Filtrando materiais por tipo:', tipo);
+        console.log('📦 Total de materiais:', todosMateriais.length);
+        console.log('📋 Materiais disponíveis:', todosMateriais);
+        
         // Filtrar materiais que coincidem com o tipo da atividade
         materiaisDisponiveis = todosMateriais.filter(material => {
             // Mostrar materiais do mesmo tipo OU do tipo "outros" (serve para qualquer tipo)
-            return material.tipo === tipo || material.tipo === 'outros';
+            const match = material.tipo === tipo || material.tipo === 'outros';
+            console.log(`  - ${material.nome_material} (tipo: ${material.tipo}) -> ${match ? '✓' : '✗'}`);
+            return match;
         });
+        
+        console.log('✅ Materiais filtrados:', materiaisDisponiveis.length);
         atualizarSelectsMateriais();
     }
 
