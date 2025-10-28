@@ -284,32 +284,38 @@
             .then(data => {
                 materiaisDisponiveis = data;
                 atualizarSelectsMateriais();
-            });
+            })
+            .catch(error => console.error('Erro ao buscar materiais:', error));
     }
 
     // Atualizar todos os selects com materiais do projeto
     function atualizarSelectsMateriais() {
-        document.querySelectorAll('.material-select').forEach((select, index) => {
-            if (select.options.length === 1) { // Só tem a option "Selecione"
-                materiaisDisponiveis.forEach(material => {
-                    const option = document.createElement('option');
-                    option.value = material.id;
-                    option.textContent = `${material.nome_material} (${material.estoque_atual} ${material.unidade_medida})`;
-                    option.dataset.unidade = material.unidade_medida;
-                    select.appendChild(option);
-                });
+        document.querySelectorAll('.material-select').forEach((select) => {
+            // Limpar opções antigas (exceto a primeira "Selecione")
+            while (select.options.length > 1) {
+                select.remove(1);
             }
+            
+            // Adicionar materiais disponíveis
+            materiaisDisponiveis.forEach(material => {
+                const option = document.createElement('option');
+                option.value = material.id;
+                option.textContent = `${material.nome_material} [Estoque: ${material.estoque_atual} ${material.unidade_medida}]`;
+                option.dataset.unidade = material.unidade_medida;
+                option.dataset.tipo = material.tipo;
+                select.appendChild(option);
+            });
         });
     }
 
     // Carregar dados do material selecionado
     function carregarDadosMaterial(index) {
         const select = document.querySelector(`select[name="materiais[${index}][material_id]"]`);
-        const materialSelecionado = materiaisDisponiveis.find(m => m.id == select.value);
-
-        if (materialSelecionado) {
+        const selectedOption = select.options[select.selectedIndex];
+        
+        if (selectedOption && selectedOption.value) {
             const unidadeField = document.querySelector(`input[name="materiais[${index}][unidade]"]`);
-            unidadeField.value = materialSelecionado.unidade_medida;
+            unidadeField.value = selectedOption.dataset.unidade || '';
         }
     }
 
