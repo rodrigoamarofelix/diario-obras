@@ -96,6 +96,11 @@
                                                 <option value="reforma" {{ old('tipo') == 'reforma' ? 'selected' : '' }}>Reforma</option>
                                                 <option value="manutencao" {{ old('tipo') == 'manutencao' ? 'selected' : '' }}>Manutenção</option>
                                                 <option value="limpeza" {{ old('tipo') == 'limpeza' ? 'selected' : '' }}>Limpeza</option>
+                                                <option value="seguranca" {{ old('tipo') == 'seguranca' ? 'selected' : '' }}>Segurança</option>
+                                                <option value="pintura" {{ old('tipo') == 'pintura' ? 'selected' : '' }}>Pintura</option>
+                                                <option value="hidraulica" {{ old('tipo') == 'hidraulica' ? 'selected' : '' }}>Hidráulica</option>
+                                                <option value="eletrica" {{ old('tipo') == 'eletrica' ? 'selected' : '' }}>Elétrica</option>
+                                                <option value="acabamento" {{ old('tipo') == 'acabamento' ? 'selected' : '' }}>Acabamento</option>
                                                 <option value="outros" {{ old('tipo') == 'outros' ? 'selected' : '' }}>Outros</option>
                                             </select>
                                             @error('tipo')
