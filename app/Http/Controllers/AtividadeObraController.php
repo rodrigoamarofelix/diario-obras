@@ -110,6 +110,9 @@ class AtividadeObraController extends Controller
     {
         $projetos = Projeto::ativos()->get();
         $pessoas = Pessoa::ativo()->orderBy('nome')->get();
+        
+        // Carregar materiais vinculados
+        $atividade->load('materiais');
 
         return view('diario-obras.atividades.edit', compact('atividade', 'projetos', 'pessoas'));
     }
