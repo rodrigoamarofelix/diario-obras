@@ -299,6 +299,12 @@
                 todosMateriais = data;
                 console.log('📦 Materiais carregados:', todosMateriais.length);
                 
+                if (todosMateriais.length === 0) {
+                    console.warn('⚠️ Nenhum material encontrado para este projeto!');
+                    console.warn('💡 Dica: Cadastre materiais para o projeto ou selecione outro projeto');
+                    alert('⚠️ Nenhum material disponível para este projeto!\n\nCadastre materiais primeiro ou selecione outro projeto.');
+                }
+                
                 // Se já tiver um tipo selecionado, filtrar
                 const tipoSelecionado = document.getElementById('tipo').value;
                 console.log('🏷️ Tipo selecionado:', tipoSelecionado);
@@ -320,7 +326,7 @@
         console.log('🔍 Filtrando materiais por tipo:', tipo);
         console.log('📦 Total de materiais:', todosMateriais.length);
         console.log('📋 Materiais disponíveis:', todosMateriais);
-        
+
         // Filtrar materiais que coincidem com o tipo da atividade
         materiaisDisponiveis = todosMateriais.filter(material => {
             // Mostrar materiais do mesmo tipo OU do tipo "outros" (serve para qualquer tipo)
@@ -328,7 +334,7 @@
             console.log(`  - ${material.nome_material} (tipo: ${material.tipo}) -> ${match ? '✓' : '✗'}`);
             return match;
         });
-        
+
         console.log('✅ Materiais filtrados:', materiaisDisponiveis.length);
         atualizarSelectsMateriais();
     }

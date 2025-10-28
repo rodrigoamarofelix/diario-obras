@@ -4,11 +4,11 @@ ALTER TYPE atividade_obras_tipo RENAME TO atividade_obras_tipo_old;
 
 -- Criar novo enum com todos os tipos
 CREATE TYPE atividade_obras_tipo AS ENUM (
-    'construcao', 
-    'demolicao', 
-    'reforma', 
-    'manutencao', 
-    'limpeza', 
+    'construcao',
+    'demolicao',
+    'reforma',
+    'manutencao',
+    'limpeza',
     'seguranca',
     'pintura',
     'hidraulica',
