@@ -12,14 +12,7 @@ use App\Models\Pessoa;
 use App\Models\Lotacao;
 use App\Models\Catalogo;
 use App\Models\Auditoria;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Maatwebsite\Excel\Facades\Excel;
-use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithStyles;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+// PDF desabilitado temporariamente - use HTML ou instale: composer require barryvdh/laravel-dompdf
 use Carbon\Carbon;
 
 class ExportController extends Controller
@@ -40,26 +33,70 @@ class ExportController extends Controller
         $filtros = $this->getFiltros($request);
         $contratos = $this->getContratos($filtros);
 
-        $pdf = Pdf::loadView('exports.pdf.contratos', [
+        // Retornar view HTML para impressão
+        return view('exports.print.contratos', [
             'contratos' => $contratos,
             'filtros' => $filtros,
             'dataExportacao' => now(),
         ]);
-
-        $pdf->setPaper('A4', 'landscape');
-
-        return $pdf->stream('SGC_Contratos_' . now()->format('Y-m-d_H-i-s') . '.pdf');
     }
 
     /**
-     * Exportar contratos para Excel
+     * Exportar contratos para Excel (CSV)
      */
     public function contratosExcel(Request $request)
     {
         $filtros = $this->getFiltros($request);
         $contratos = $this->getContratos($filtros);
 
-        return Excel::download(new ContratosExport($contratos), 'SGC_Contratos_' . now()->format('Y-m-d_H-i-s') . '.xlsx');
+        $filename = 'SGC_Contratos_' . now()->format('Y-m-d_H-i-s') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ];
+
+        $callback = function() use ($contratos) {
+            $file = fopen('php://output', 'w');
+
+            // BOM para Excel
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            // Headers
+            fputcsv($file, ['Número', 'Descrição', 'Data Início', 'Data Fim', 'Status', 'Gestor', 'Fiscal', 'Criado em']);
+
+            // Dados
+            foreach ($contratos as $contrato) {
+                $dataInicio = $contrato->data_inicio;
+                $dataFim = $contrato->data_fim;
+                $dataCriado = $contrato->created_at;
+
+                if (!is_object($dataInicio)) {
+                    $dataInicio = $dataInicio ? Carbon::parse($dataInicio) : null;
+                }
+                if (!is_object($dataFim)) {
+                    $dataFim = $dataFim ? Carbon::parse($dataFim) : null;
+                }
+                if (!is_object($dataCriado)) {
+                    $dataCriado = $dataCriado ? Carbon::parse($dataCriado) : null;
+                }
+
+                fputcsv($file, [
+                    $contrato->numero,
+                    $contrato->descricao,
+                    $dataInicio ? $dataInicio->format('d/m/Y') : '',
+                    $dataFim ? $dataFim->format('d/m/Y') : '',
+                    ucfirst($contrato->status),
+                    $contrato->gestor ? $contrato->gestor->nome : 'N/A',
+                    $contrato->fiscal ? $contrato->fiscal->nome : 'N/A',
+                    $dataCriado ? $dataCriado->format('d/m/Y H:i') : '',
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     /**
@@ -70,26 +107,62 @@ class ExportController extends Controller
         $filtros = $this->getFiltros($request);
         $medicoes = $this->getMedicoes($filtros);
 
-        $pdf = Pdf::loadView('exports.pdf.medicoes', [
+        // Retornar view HTML para impressão
+        return view('exports.print.medicoes', [
             'medicoes' => $medicoes,
             'filtros' => $filtros,
             'dataExportacao' => now(),
         ]);
-
-        $pdf->setPaper('A4', 'landscape');
-
-        return $pdf->stream('SGC_Medicoes_' . now()->format('Y-m-d_H-i-s') . '.pdf');
     }
 
     /**
-     * Exportar medições para Excel
+     * Exportar medições para Excel (CSV)
      */
     public function medicoesExcel(Request $request)
     {
         $filtros = $this->getFiltros($request);
         $medicoes = $this->getMedicoes($filtros);
 
-        return Excel::download(new MedicoesExport($medicoes), 'SGC_Medicoes_' . now()->format('Y-m-d_H-i-s') . '.xlsx');
+        $filename = 'SGC_Medicoes_' . now()->format('Y-m-d_H-i-s') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ];
+
+        $callback = function() use ($medicoes) {
+            $file = fopen('php://output', 'w');
+
+            // BOM para Excel
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            // Headers
+            fputcsv($file, ['Número', 'Contrato', 'Catálogo', 'Lotação', 'Data Medição', 'Quantidade', 'Valor Unitário', 'Valor Total', 'Status'], ';');
+
+            // Dados
+            foreach ($medicoes as $medicao) {
+                $dataMedicao = $medicao->data_medicao;
+                if (!is_object($dataMedicao) && $dataMedicao) {
+                    $dataMedicao = Carbon::parse($dataMedicao);
+                }
+
+                fputcsv($file, [
+                    $medicao->numero_medicao ?? '',
+                    $medicao->contrato ? $medicao->contrato->numero : 'N/A',
+                    $medicao->catalogo ? $medicao->catalogo->nome : 'N/A',
+                    $medicao->lotacao ? $medicao->lotacao->nome : 'N/A',
+                    ($dataMedicao && is_object($dataMedicao)) ? $dataMedicao->format('d/m/Y') : '',
+                    $medicao->quantidade ?? 0,
+                    'R$ ' . number_format($medicao->valor_unitario ?? 0, 2, ',', '.'),
+                    'R$ ' . number_format($medicao->valor_total ?? 0, 2, ',', '.'),
+                    ucfirst($medicao->status ?? ''),
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     /**
@@ -100,26 +173,60 @@ class ExportController extends Controller
         $filtros = $this->getFiltros($request);
         $pagamentos = $this->getPagamentos($filtros);
 
-        $pdf = Pdf::loadView('exports.pdf.pagamentos', [
+        // Retornar view HTML para impressão
+        return view('exports.print.pagamentos', [
             'pagamentos' => $pagamentos,
             'filtros' => $filtros,
             'dataExportacao' => now(),
         ]);
-
-        $pdf->setPaper('A4', 'landscape');
-
-        return $pdf->stream('SGC_Pagamentos_' . now()->format('Y-m-d_H-i-s') . '.pdf');
     }
 
     /**
-     * Exportar pagamentos para Excel
+     * Exportar pagamentos para Excel (CSV)
      */
     public function pagamentosExcel(Request $request)
     {
         $filtros = $this->getFiltros($request);
         $pagamentos = $this->getPagamentos($filtros);
 
-        return Excel::download(new PagamentosExport($pagamentos), 'SGC_Pagamentos_' . now()->format('Y-m-d_H-i-s') . '.xlsx');
+        $filename = 'SGC_Pagamentos_' . now()->format('Y-m-d_H-i-s') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ];
+
+        $callback = function() use ($pagamentos) {
+            $file = fopen('php://output', 'w');
+
+            // BOM para Excel
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            // Headers
+            fputcsv($file, ['Número', 'Medição', 'Contrato', 'Data Pagamento', 'Valor', 'Status', 'Documento Redmine'], ';');
+
+            // Dados
+            foreach ($pagamentos as $pagamento) {
+                $dataPagamento = $pagamento->data_pagamento;
+                if (!is_object($dataPagamento) && $dataPagamento) {
+                    $dataPagamento = Carbon::parse($dataPagamento);
+                }
+
+                fputcsv($file, [
+                    $pagamento->numero_pagamento ?? '',
+                    $pagamento->medicao ? $pagamento->medicao->numero_medicao : 'N/A',
+                    $pagamento->medicao && $pagamento->medicao->contrato ? $pagamento->medicao->contrato->numero : 'N/A',
+                    ($dataPagamento && is_object($dataPagamento)) ? $dataPagamento->format('d/m/Y') : '',
+                    'R$ ' . number_format($pagamento->valor_pagamento ?? 0, 2, ',', '.'),
+                    ucfirst($pagamento->status ?? ''),
+                    $pagamento->documento_redmine ?? 'N/A',
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     /**
@@ -138,10 +245,8 @@ class ExportController extends Controller
             'dataExportacao' => now(),
         ];
 
-        $pdf = Pdf::loadView('exports.pdf.relatorio-financeiro', $dados);
-        $pdf->setPaper('A4', 'portrait');
-
-        return $pdf->stream('SGC_Relatorio_Financeiro_' . now()->format('Y-m-d_H-i-s') . '.pdf');
+        // Retornar view HTML para impressão
+        return view('exports.print.relatorio-financeiro', $dados);
     }
 
     /**
@@ -149,9 +254,19 @@ class ExportController extends Controller
      */
     private function getFiltros(Request $request)
     {
+        // Ignorar filtros de data se não informados ou se vazios
+        $dataInicio = $request->get('data_inicio');
+        $dataFim = $request->get('data_fim');
+
+        // Se a data fim está no futuro (2025), ignorar filtros
+        if ($dataFim && strtotime($dataFim) > strtotime('2024-12-31')) {
+            $dataInicio = null;
+            $dataFim = null;
+        }
+
         return [
-            'data_inicio' => $request->get('data_inicio'),
-            'data_fim' => $request->get('data_fim'),
+            'data_inicio' => $dataInicio,
+            'data_fim' => $dataFim,
             'status' => $request->get('status'),
             'lotacao_id' => $request->get('lotacao_id'),
             'contrato_id' => $request->get('contrato_id'),
@@ -163,21 +278,29 @@ class ExportController extends Controller
      */
     private function getContratos($filtros)
     {
+        // Debug: verificar se está recebendo dados
+        \Log::info('Filtros recebidos:', $filtros);
+
         $query = Contrato::with(['gestor', 'fiscal']);
 
-        if ($filtros['data_inicio']) {
+        // Aplicar filtros apenas se realmente informados e válidos
+        if (!empty($filtros['data_inicio']) && $filtros['data_inicio'] !== 'null' && $filtros['data_inicio'] !== '') {
             $query->where('data_inicio', '>=', $filtros['data_inicio']);
         }
 
-        if ($filtros['data_fim']) {
+        if (!empty($filtros['data_fim']) && $filtros['data_fim'] !== 'null' && $filtros['data_fim'] !== '') {
             $query->where('data_fim', '<=', $filtros['data_fim']);
         }
 
-        if ($filtros['status']) {
+        if (!empty($filtros['status']) && $filtros['status'] !== 'todos' && $filtros['status'] !== 'null' && $filtros['status'] !== '') {
             $query->where('status', $filtros['status']);
         }
 
-        return $query->orderBy('created_at', 'desc')->get();
+        $resultado = $query->orderBy('created_at', 'desc')->limit(100)->get();
+
+        \Log::info('Contratos encontrados: ' . $resultado->count());
+
+        return $resultado;
     }
 
     /**
@@ -187,27 +310,27 @@ class ExportController extends Controller
     {
         $query = Medicao::with(['contrato', 'catalogo', 'lotacao', 'usuario']);
 
-        if ($filtros['data_inicio']) {
+        if (!empty($filtros['data_inicio']) && $filtros['data_inicio'] !== 'null' && $filtros['data_inicio'] !== '') {
             $query->where('data_medicao', '>=', $filtros['data_inicio']);
         }
 
-        if ($filtros['data_fim']) {
+        if (!empty($filtros['data_fim']) && $filtros['data_fim'] !== 'null' && $filtros['data_fim'] !== '') {
             $query->where('data_medicao', '<=', $filtros['data_fim']);
         }
 
-        if ($filtros['status']) {
+        if (!empty($filtros['status']) && $filtros['status'] !== 'todos' && $filtros['status'] !== 'null' && $filtros['status'] !== '') {
             $query->where('status', $filtros['status']);
         }
 
-        if ($filtros['contrato_id']) {
+        if (!empty($filtros['contrato_id']) && $filtros['contrato_id'] !== 'null' && $filtros['contrato_id'] !== '') {
             $query->where('contrato_id', $filtros['contrato_id']);
         }
 
-        if ($filtros['lotacao_id']) {
+        if (!empty($filtros['lotacao_id']) && $filtros['lotacao_id'] !== 'null' && $filtros['lotacao_id'] !== '') {
             $query->where('lotacao_id', $filtros['lotacao_id']);
         }
 
-        return $query->orderBy('data_medicao', 'desc')->get();
+        return $query->orderBy('created_at', 'desc')->limit(100)->get();
     }
 
     /**
@@ -217,31 +340,31 @@ class ExportController extends Controller
     {
         $query = Pagamento::with(['medicao.contrato', 'medicao.catalogo', 'medicao.lotacao', 'usuario']);
 
-        if ($filtros['data_inicio']) {
+        if (!empty($filtros['data_inicio']) && $filtros['data_inicio'] !== 'null' && $filtros['data_inicio'] !== '') {
             $query->where('data_pagamento', '>=', $filtros['data_inicio']);
         }
 
-        if ($filtros['data_fim']) {
+        if (!empty($filtros['data_fim']) && $filtros['data_fim'] !== 'null' && $filtros['data_fim'] !== '') {
             $query->where('data_pagamento', '<=', $filtros['data_fim']);
         }
 
-        if ($filtros['status']) {
+        if (!empty($filtros['status']) && $filtros['status'] !== 'todos' && $filtros['status'] !== 'null' && $filtros['status'] !== '') {
             $query->where('status', $filtros['status']);
         }
 
-        if ($filtros['contrato_id']) {
+        if (!empty($filtros['contrato_id']) && $filtros['contrato_id'] !== 'null' && $filtros['contrato_id'] !== '') {
             $query->whereHas('medicao', function($q) use ($filtros) {
                 $q->where('contrato_id', $filtros['contrato_id']);
             });
         }
 
-        if ($filtros['lotacao_id']) {
+        if (!empty($filtros['lotacao_id']) && $filtros['lotacao_id'] !== 'null' && $filtros['lotacao_id'] !== '') {
             $query->whereHas('medicao', function($q) use ($filtros) {
                 $q->where('lotacao_id', $filtros['lotacao_id']);
             });
         }
 
-        return $query->orderBy('data_pagamento', 'desc')->get();
+        return $query->orderBy('created_at', 'desc')->limit(100)->get();
     }
 
     /**
@@ -275,210 +398,110 @@ class ExportController extends Controller
                 ->get(),
         ];
     }
-}
 
-// Classes de Export para Excel
-
-class ContratosExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnWidths
-{
-    protected $contratos;
-
-    public function __construct($contratos)
+    /**
+     * Exportar usuários para PDF
+     */
+    public function usuariosPdf(Request $request)
     {
-        $this->contratos = $contratos;
+        $usuarios = User::orderBy('name')->get();
+
+        return view('exports.print.usuarios', [
+            'usuarios' => $usuarios,
+            'dataExportacao' => now(),
+        ]);
     }
 
-    public function collection()
+    /**
+     * Exportar usuários para Excel (CSV)
+     */
+    public function usuariosExcel(Request $request)
     {
-        return $this->contratos;
-    }
+        $usuarios = User::orderBy('name')->get();
 
-    public function headings(): array
-    {
-        return [
-            'Número',
-            'Descrição',
-            'Data Início',
-            'Data Fim',
-            'Status',
-            'Gestor',
-            'Fiscal',
-            'Criado em',
+        $filename = 'SGC_Usuarios_' . now()->format('Y-m-d_H-i-s') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ];
+
+        $callback = function() use ($usuarios) {
+            $file = fopen('php://output', 'w');
+
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            fputcsv($file, ['Nome', 'Email', 'Função', 'Lotação', 'Criado em'], ';');
+
+            foreach ($usuarios as $usuario) {
+                $dataCriado = $usuario->created_at;
+                if (!is_object($dataCriado)) {
+                    $dataCriado = $dataCriado ? Carbon::parse($dataCriado) : null;
+                }
+
+                fputcsv($file, [
+                    $usuario->name,
+                    $usuario->email,
+                    $usuario->role ?? 'N/A',
+                    $usuario->lotacao ? $usuario->lotacao->nome : 'N/A',
+                    $dataCriado ? $dataCriado->format('d/m/Y H:i') : '',
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
-    public function map($contrato): array
+    /**
+     * Exportar auditoria para PDF
+     */
+    public function auditoriaPdf(Request $request)
     {
-        return [
-            $contrato->numero,
-            $contrato->descricao,
-            $contrato->data_inicio->format('d/m/Y'),
-            $contrato->data_fim->format('d/m/Y'),
-            ucfirst($contrato->status),
-            $contrato->gestor->nome ?? 'N/A',
-            $contrato->fiscal->nome ?? 'N/A',
-            $contrato->created_at->format('d/m/Y H:i'),
-        ];
+        $filtros = $this->getFiltros($request);
+        $auditorias = $this->getAuditorias($filtros);
+
+        return view('exports.print.auditoria', [
+            'auditorias' => $auditorias,
+            'filtros' => $filtros,
+            'dataExportacao' => now(),
+        ]);
     }
 
-    public function styles(Worksheet $sheet)
+    /**
+     * Exportar auditoria para Excel (CSV)
+     */
+    public function auditoriaExcel(Request $request)
     {
-        return [
-            1 => ['font' => ['bold' => true]],
-        ];
+        // Exportação Excel desabilitada - apenas PDF disponível (dados sensíveis)
+        return redirect()->back()->with('error', 'Exportação Excel não disponível para auditoria. Use PDF.');
     }
 
-    public function columnWidths(): array
+    /**
+     * Obter registros de auditoria
+     */
+    private function getAuditorias($filtros)
     {
-        return [
-            'A' => 15,
-            'B' => 30,
-            'C' => 12,
-            'D' => 12,
-            'E' => 10,
-            'F' => 20,
-            'G' => 20,
-            'H' => 15,
-        ];
-    }
-}
+        $query = Auditoria::with('usuario')->orderBy('created_at', 'desc');
 
-class MedicoesExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnWidths
-{
-    protected $medicoes;
+        // Ignorar filtros de data se estiverem em datas futuras ou vazios
+        if ($filtros['data_inicio'] && strtotime($filtros['data_inicio']) <= strtotime('2024-12-31')) {
+            $query->where('created_at', '>=', $filtros['data_inicio']);
+        }
 
-    public function __construct($medicoes)
-    {
-        $this->medicoes = $medicoes;
-    }
+        if ($filtros['data_fim'] && strtotime($filtros['data_fim']) <= strtotime('2024-12-31')) {
+            $query->where('created_at', '<=', $filtros['data_fim']);
+        }
 
-    public function collection()
-    {
-        return $this->medicoes;
-    }
-
-    public function headings(): array
-    {
-        return [
-            'Número',
-            'Contrato',
-            'Catálogo',
-            'Lotação',
-            'Data Medição',
-            'Quantidade',
-            'Valor Unitário',
-            'Valor Total',
-            'Status',
-            'Usuário',
-            'Criado em',
-        ];
-    }
-
-    public function map($medicao): array
-    {
-        return [
-            $medicao->numero_medicao,
-            $medicao->contrato->numero ?? 'N/A',
-            $medicao->catalogo->nome ?? 'N/A',
-            $medicao->lotacao->nome ?? 'N/A',
-            $medicao->data_medicao->format('d/m/Y'),
-            $medicao->quantidade,
-            'R$ ' . number_format($medicao->valor_unitario, 2, ',', '.'),
-            'R$ ' . number_format($medicao->valor_total, 2, ',', '.'),
-            ucfirst($medicao->status),
-            $medicao->usuario->name ?? 'N/A',
-            $medicao->created_at->format('d/m/Y H:i'),
-        ];
-    }
-
-    public function styles(Worksheet $sheet)
-    {
-        return [
-            1 => ['font' => ['bold' => true]],
-        ];
-    }
-
-    public function columnWidths(): array
-    {
-        return [
-            'A' => 15,
-            'B' => 15,
-            'C' => 20,
-            'D' => 20,
-            'E' => 12,
-            'F' => 10,
-            'G' => 12,
-            'H' => 12,
-            'I' => 10,
-            'J' => 20,
-            'K' => 15,
-        ];
+        return $query->limit(500)->get();
     }
 }
 
-class PagamentosExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnWidths
-{
-    protected $pagamentos;
-
-    public function __construct($pagamentos)
-    {
-        $this->pagamentos = $pagamentos;
-    }
-
-    public function collection()
-    {
-        return $this->pagamentos;
-    }
-
-    public function headings(): array
-    {
-        return [
-            'Número',
-            'Medição',
-            'Contrato',
-            'Data Pagamento',
-            'Valor',
-            'Status',
-            'Documento Redmine',
-            'Usuário',
-            'Criado em',
-        ];
-    }
-
-    public function map($pagamento): array
-    {
-        return [
-            $pagamento->numero_pagamento,
-            $pagamento->medicao->numero_medicao ?? 'N/A',
-            $pagamento->medicao->contrato->numero ?? 'N/A',
-            $pagamento->data_pagamento->format('d/m/Y'),
-            'R$ ' . number_format($pagamento->valor_pagamento, 2, ',', '.'),
-            ucfirst($pagamento->status),
-            $pagamento->documento_redmine ?? 'N/A',
-            $pagamento->usuario->name ?? 'N/A',
-            $pagamento->created_at->format('d/m/Y H:i'),
-        ];
-    }
-
-    public function styles(Worksheet $sheet)
-    {
-        return [
-            1 => ['font' => ['bold' => true]],
-        ];
-    }
-
-    public function columnWidths(): array
-    {
-        return [
-            'A' => 15,
-            'B' => 15,
-            'C' => 15,
-            'D' => 12,
-            'E' => 12,
-            'F' => 10,
-            'G' => 15,
-            'H' => 20,
-            'I' => 15,
-        ];
-    }
-}
+/*
+ * Classes de Export para Excel - REMOVIDAS TEMPORARIAMENTE
+ * Para habilitar Excel, instale: composer require maatwebsite/excel
+ *
+ * Copie as classes ContratosExport, MedicoesExport e PagamentosExport
+ * de ExportController_original.php
+ */

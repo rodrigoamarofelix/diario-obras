@@ -17,10 +17,10 @@ class MaterialEstoqueSeeder extends Seeder
     {
         // Buscar primeiro projeto
         $projeto = Projeto::first();
-        
+
         // Buscar primeiro usuário
         $usuario = User::first();
-        
+
         if (!$projeto || !$usuario) {
             $this->command->error('É necessário ter pelo menos um projeto e um usuário cadastrado!');
             return;

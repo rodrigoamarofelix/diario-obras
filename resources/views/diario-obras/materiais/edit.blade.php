@@ -77,7 +77,7 @@
                                 </div>
 
                                 <div class="row">
-                                    <div class="col-md-8">
+                                    <div class="col-md-5">
                                         <div class="form-group">
                                             <label for="nome_material">Nome do Material *</label>
                                             <input type="text" class="form-control @error('nome_material') is-invalid @enderror"
@@ -90,6 +90,28 @@
                                     </div>
 
                                     <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="tipo">Tipo/Categoria *</label>
+                                            <select class="form-control @error('tipo') is-invalid @enderror" id="tipo" name="tipo" required>
+                                                <option value="construcao" {{ old('tipo', $material->tipo ?? 'construcao') == 'construcao' ? 'selected' : '' }}>Construção</option>
+                                                <option value="demolicao" {{ old('tipo', $material->tipo) == 'demolicao' ? 'selected' : '' }}>Demolição</option>
+                                                <option value="reforma" {{ old('tipo', $material->tipo) == 'reforma' ? 'selected' : '' }}>Reforma</option>
+                                                <option value="manutencao" {{ old('tipo', $material->tipo) == 'manutencao' ? 'selected' : '' }}>Manutenção</option>
+                                                <option value="limpeza" {{ old('tipo', $material->tipo) == 'limpeza' ? 'selected' : '' }}>Limpeza</option>
+                                                <option value="seguranca" {{ old('tipo', $material->tipo) == 'seguranca' ? 'selected' : '' }}>Segurança</option>
+                                                <option value="pintura" {{ old('tipo', $material->tipo) == 'pintura' ? 'selected' : '' }}>Pintura</option>
+                                                <option value="hidraulica" {{ old('tipo', $material->tipo) == 'hidraulica' ? 'selected' : '' }}>Hidráulica</option>
+                                                <option value="eletrica" {{ old('tipo', $material->tipo) == 'eletrica' ? 'selected' : '' }}>Elétrica</option>
+                                                <option value="acabamento" {{ old('tipo', $material->tipo) == 'acabamento' ? 'selected' : '' }}>Acabamento</option>
+                                                <option value="outros" {{ old('tipo', $material->tipo) == 'outros' ? 'selected' : '' }}>Outros</option>
+                                            </select>
+                                            @error('tipo')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             <label for="unidade_medida">Unidade de Medida *</label>
                                             <input type="text" class="form-control @error('unidade_medida') is-invalid @enderror"

@@ -152,3 +152,4 @@ Para completar a implementação, falta:
 - `COMO_USAR_PERFIS.md`
 - `PERFIS_IMPLEMENTADOS.md` (este arquivo)
 
+

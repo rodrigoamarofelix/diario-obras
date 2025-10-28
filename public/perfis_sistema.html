@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfis do Sistema - Diário de Obras</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: #764ba2;
+            margin-top: 30px;
+        }
+
+        h3 {
+            color: #555;
+            margin-top: 20px;
+        }
+
+        .perfil {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .perfil h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin: 5px 0;
+        }
+
+        .permissao-ok {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .permissao-x {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            margin-right: 5px;
+        }
+
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>👥 Perfis do Sistema - Diário de Obras</h1>
+
+    <div class="perfil">
+        <h3><img src="https://cdn-icons-png.flaticon.com/32/9594/9594912.png"
+                style="vertical-align: middle; margin-right: 8px;"> 1. master - Super Administrador</h3>
+        <p><strong>Permissões:</strong></p>
+        <ul>
+            <li><span class="permissao-ok">✅</span> Acesso total ao sistema</li>
+            <li><span class="permissao-ok">✅</span> Criar, editar e excluir qualquer usuário (soft delete)</li>
+            <li><span class="permissao-ok">✅</span> Gerenciar backups e auditoria</li>
+            <li><span class="permissao-ok">✅</span> Configurações gerais do sistema</li>
+            <li><span class="permissao-ok">✅</span> Exportação de dados</li>
+            <li><span class="permissao-ok">✅</span> Gerenciar todos os módulos do Diário de Obras</li>
+        </ul>
+    </div>
+
+    <div class="perfil">
+        <h3><img src="https://cdn-icons-png.flaticon.com/32/1077/1077114.png"
+                style="vertical-align: middle; margin-right: 8px;"> 2. admin - Administrador</h3>
+        <p><strong>Permissões:</strong></p>
+        <ul>
+            <li><span class="permissao-ok">✅</span> Gerenciar contratos, medições e pagamentos</li>
+            <li><span class="permissao-ok">✅</span> Cadastrar e editar catálogos e lotações</li>
+            <li><span class="permissao-ok">✅</span> Gerenciar pessoas e empresas</li>
+            <li><span class="permissao-ok">✅</span> Acesso a relatórios e exportações</li>
+            <li><span class="permissao-ok">✅</span> Aprovar workflows</li>
+            <li><span class="permissao-ok">✅</span> Gerenciar módulos do Diário de Obras</li>
+            <li><span class="permissao-ok">✅</span> Cadastrar projetos, equipes e atividades</li>
+            <li><span class="permissao-ok">✅</span> Visualizar e gerenciar fotos e materiais</li>
+            <li><span class="permissao-x">❌</span> Não pode gerenciar usuários</li>
+            <li><span class="permissao-x">❌</span> Não pode acessar backups</li>
+        </ul>
+    </div>
+
+    <div class="perfil">
+        <h3><img src="https://cdn-icons-png.flaticon.com/32/1077/1077063.png"
+                style="vertical-align: middle; margin-right: 8px;"> 3. gestor - Gestor de Contratos</h3>
+        <p><strong>Permissões:</strong></p>
+        <ul>
+            <li><span class="permissao-ok">✅</span> Visualizar e gerenciar contratos atribuídos</li>
+            <li><span class="permissao-ok">✅</span> Gerenciar responsáveis de contratos</li>
+            <li><span class="permissao-ok">✅</span> Visualizar medições e pagamentos</li>
+            <li><span class="permissao-ok">✅</span> Gerar relatórios financeiros</li>
+            <li><span class="permissao-ok">✅</span> Editar informações de pessoas (vinculadas aos contratos)</li>
+            <li><span class="permissao-ok">✅</span> Visualizar lotações</li>
+            <li><span class="permissao-ok">✅</span> Aprovar medições (se configurado no workflow)</li>
+            <li><span class="permissao-ok">✅</span> Exportar dados dos contratos</li>
+            <li><span class="permissao-ok">✅</span> Visualizar Dashboard do Diário de Obras</li>
+            <li><span class="permissao-ok">✅</span> Visualizar projetos, equipes e atividades</li>
+            <li><span class="permissao-x">❌</span> Não pode cadastrar novos catálogos</li>
+            <li><span class="permissao-x">❌</span> Não pode excluir contratos permanentes</li>
+            <li><span class="permissao-x">❌</span> Não pode gerenciar usuários</li>
+        </ul>
+    </div>
+
+    <div class="perfil">
+        <h3><img src="https://cdn-icons-png.flaticon.com/32/1077/1077139.png"
+                style="vertical-align: middle; margin-right: 8px;"> 4. fiscal - Fiscal de Obra</h3>
+        <p><strong>Permissões:</strong></p>
+        <ul>
+            <li><span class="permissao-ok">✅</span> Registrar medições</li>
+            <li><span class="permissao-ok">✅</span> Registrar atividades de obra</li>
+            <li><span class="permissao-ok">✅</span> Registrar fotos da obra</li>
+            <li><span class="permissao-ok">✅</span> Cadastrar materiais utilizados</li>
+            <li><span class="permissao-ok">✅</span> Gerenciar equipes de obra</li>
+            <li><span class="permissao-ok">✅</span> Visualizar contratos atribuídos</li>
+            <li><span class="permissao-ok">✅</span> Consultar catálogos e lotações</li>
+            <li><span class="permissao-ok">✅</span> Visualizar relatórios de progresso</li>
+            <li><span class="permissao-ok">✅</span> Dashboard do Diário de Obras (registro)</li>
+            <li><span class="permissao-ok">✅</span> Visualizar seus próprios projetos atribuídos</li>
+            <li><span class="permissao-x">❌</span> Não pode aprovar nada</li>
+            <li><span class="permissao-x">❌</span> Não pode ver dados financeiros completos</li>
+            <li><span class="permissao-x">❌</span> Não pode exportar dados</li>
+        </ul>
+    </div>
+
+    <div class="perfil">
+        <h3><img src="https://cdn-icons-png.flaticon.com/32/1077/1077030.png"
+                style="vertical-align: middle; margin-right: 8px;"> 5. construtor - Construtor/Fornecedor</h3>
+        <p><strong>Permissões:</strong></p>
+        <ul>
+            <li><span class="permissao-ok">✅</span> Visualizar seus contratos</li>
+            <li><span class="permissao-ok">✅</span> Registrar medições dos seus contratos</li>
+            <li><span class="permissao-ok">✅</span> Anexar documentos e fotos</li>
+            <li><span class="permissao-ok">✅</span> Atualizar status das atividades</li>
+            <li><span class="permissao-ok">✅</span> Consultar pagamentos recebidos</li>
+            <li><span class="permissao-ok">✅</span> Visualizar suas equipes</li>
+            <li><span class="permissao-ok">✅</span> Dashboard do Diário de Obras (consulta)</li>
+            <li><span class="permissao-x">❌</span> Não pode ver outros contratos</li>
+            <li><span class="permissao-x">❌</span> Não pode ver dados de outros fornecedores</li>
+        </ul>
+    </div>
+
+    <div class="perfil">
+        <h3><img src="https://cdn-icons-png.flaticon.com/32/1077/1077104.png"
+                style="vertical-align: middle; margin-right: 8px;"> 6. visualizador - Visualizador/Consultor</h3>
+        <p><strong>Permissões:</strong></p>
+        <ul>
+            <li><span class="permissao-ok">✅</span> Visualizar todos os contratos (somente leitura)</li>
+            <li><span class="permissao-ok">✅</span> Visualizar medições e pagamentos (somente leitura)</li>
+            <li><span class="permissao-ok">✅</span> Gerar relatórios</li>
+            <li><span class="permissao-ok">✅</span> Exportar dados para análise</li>
+            <li><span class="permissao-ok">✅</span> Dashboard com estatísticas</li>
+            <li><span class="permissao-ok">✅</span> Busca avançada</li>
+            <li><span class="permissao-ok">✅</span> Visualizar documentos públicos</li>
+            <li><span class="permissao-ok">✅</span> Visualizar Dashboards do Diário de Obras</li>
+            <li><span class="permissao-x">❌</span> Não pode criar, editar ou excluir nada</li>
+            <li><span class="permissao-x">❌</span> Não pode ver dados sensíveis (senhas, códigos)</li>
+        </ul>
+    </div>
+
+    <div class="perfil">
+        <h3><img src="https://cdn-icons-png.flaticon.com/32/1077/1077065.png"
+                style="vertical-align: middle; margin-right: 8px;"> 7. user - Usuário Básico</h3>
+        <p><strong>Permissões:</strong></p>
+        <ul>
+            <li><span class="permissao-ok">✅</span> Visualizar seu próprio perfil</li>
+            <li><span class="permissao-ok">✅</span> Atualizar suas informações pessoais</li>
+            <li><span class="permissao-ok">✅</span> Alterar senha</li>
+            <li><span class="permissao-ok">✅</span> Visualizar notificações</li>
+            <li><span class="permissao-ok">✅</span> Consultar contratos públicos</li>
+            <li><span class="permissao-ok">✅</span> Dashboard com informações básicas</li>
+            <li><span class="permissao-x">❌</span> Não pode ver dados financeiros</li>
+            <li><span class="permissao-x">❌</span> Não pode exportar dados</li>
+            <li><span class="permissao-x">❌</span> Não tem acesso ao Diário de Obras</li>
+        </ul>
+    </div>
+
+    <h2>📊 Resumo por Módulo</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Perfil</th>
+                <th>Administração</th>
+                <th>Parametrização</th>
+                <th>Diário de Obras</th>
+                <th>Exportação</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>master</strong></td>
+                <td><span class="badge badge-success">Total</span></td>
+                <td><span class="badge badge-success">Total</span></td>
+                <td><span class="badge badge-success">Total</span></td>
+                <td><span class="badge badge-success">Total</span></td>
+            </tr>
+            <tr>
+                <td><strong>admin</strong></td>
+                <td><span class="badge badge-success">Gestão</span></td>
+                <td><span class="badge badge-success">Total</span></td>
+                <td><span class="badge badge-success">Total</span></td>
+                <td><span class="badge badge-success">Relatórios</span></td>
+            </tr>
+            <tr>
+                <td><strong>gestor</strong></td>
+                <td><span class="badge badge-danger">Sem Acesso</span></td>
+                <td><span class="badge badge-success">Visualizar/Editar</span></td>
+                <td><span class="badge badge-success">Visualizar/Aprovar</span></td>
+                <td><span class="badge badge-success">Relatórios Financeiros</span></td>
+            </tr>
+            <tr>
+                <td><strong>fiscal</strong></td>
+                <td><span class="badge badge-danger">Sem Acesso</span></td>
+                <td><span class="badge badge-success">Consultar</span></td>
+                <td><span class="badge badge-success">Registrar Atividades</span></td>
+                <td><span class="badge badge-danger">Sem Acesso</span></td>
+            </tr>
+            <tr>
+                <td><strong>construtor</strong></td>
+                <td><span class="badge badge-danger">Sem Acesso</span></td>
+                <td><span class="badge badge-success">Consultar</span></td>
+                <td><span class="badge badge-success">Seus Contratos</span></td>
+                <td><span class="badge badge-danger">Sem Acesso</span></td>
+            </tr>
+            <tr>
+                <td><strong>visualizador</strong></td>
+                <td><span class="badge badge-danger">Sem Acesso</span></td>
+                <td><span class="badge badge-success">Somente Leitura</span></td>
+                <td><span class="badge badge-success">Visualização</span></td>
+                <td><span class="badge badge-success">Exportação Pública</span></td>
+            </tr>
+            <tr>
+                <td><strong>user</strong></td>
+                <td><span class="badge badge-danger">Sem Acesso</span></td>
+                <td><span class="badge badge-danger">Sem Acesso</span></td>
+                <td><span class="badge badge-danger">Sem Acesso</span></td>
+                <td><span class="badge badge-danger">Sem Acesso</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>🏗️ Hierarquia de Permissões</h2>
+    <pre style="background: #f5f5f5; padding: 20px; border-radius: 5px; overflow-x: auto;">
+master (Super Admin)
+├── admin (Administrador)
+│   ├── gestor (Gestor de Contratos)
+│   ├── fiscal (Fiscal de Obra)
+│   ├── construtor (Fornecedor)
+│   └── visualizador (Consultor)
+└── user (Usuário Básico)
+    </pre>
+
+</body>
+
+</html>

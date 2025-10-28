@@ -29,9 +29,9 @@ idx_material_obras_alertar_estoque
 ## Verificação no Banco:
 
 ```sql
-SELECT column_name, data_type 
-FROM information_schema.columns 
-WHERE table_name = 'material_obras' 
+SELECT column_name, data_type
+FROM information_schema.columns
+WHERE table_name = 'material_obras'
 AND column_name IN ('estoque_atual', 'estoque_minimo', 'alertar_baixo_estoque', 'fornecedor_preferido', 'prioridade');
 ```
 

@@ -178,6 +178,6 @@ $service->verificarEstoqueBaixo();
 
 ---
 
-**Branch**: `feature/funcionalidades-essenciais-estoque`  
+**Branch**: `feature/funcionalidades-essenciais-estoque`
 **Commits**: d81f31f, ecb3786, 370a932, 0dd83b6
 

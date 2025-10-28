@@ -46,49 +46,7 @@
                 </h3>
             </div>
             <div class="card-body">
-                <!-- Formulário tradicional como alternativa -->
-                <form method="POST" action="{{ route('profile.update-password') }}">
-                    @csrf
-
-                    <div class="form-group">
-                        <label for="current_password">Senha Atual:</label>
-                        <input type="password" class="form-control" id="current_password" name="current_password" required>
-                        @error('current_password')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="form-group">
-                        <label for="password">Nova Senha:</label>
-                        <div style="position: relative;">
-                            <input type="password" class="form-control" id="password" name="password" required minlength="8" style="padding-right: 50px;">
-                            <span onclick="togglePasswordVisibility()" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; z-index: 10;" id="togglePassword">👁️</span>
-                        </div>
-                        @error('password')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="form-group">
-                        <label for="password_confirmation">Confirmar Nova Senha:</label>
-                        <div style="position: relative;">
-                            <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required style="padding-right: 50px;">
-                            <span onclick="togglePasswordConfirmationVisibility()" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; z-index: 10;" id="togglePasswordConfirmation">👁️</span>
-                        </div>
-                        @error('password_confirmation')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <button type="submit" class="btn btn-primary" id="updatePasswordBtn">
-                        <i class="fas fa-save"></i> Atualizar Senha
-                    </button>
-                </form>
-
-                <!-- Componente Livewire como backup -->
-                <div class="mt-4" style="display: none;">
-                    <livewire:profile.update-password-form />
-                </div>
+                <livewire:profile.update-password-form />
             </div>
         </div>
     </div>
@@ -108,6 +66,34 @@
         </div>
     </div>
 </div>
+
+@if(Auth::user()->isMaster())
+<div class="row mt-3">
+    <div class="col-md-8">
+        <div class="card border-warning">
+            <div class="card-header bg-warning">
+                <h3 class="card-title">
+                    <i class="fas fa-crown"></i> Gerencie Outros Usuários (Apenas Master)
+                </h3>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Você tem permissões de master. Use os links abaixo para gerenciar usuários do sistema.</p>
+                <div class="btn-group-vertical w-100" role="group">
+                    <a href="{{ route('users.index') }}" class="btn btn-primary btn-block mb-2">
+                        <i class="fas fa-users"></i> Ver Todos os Usuários
+                    </a>
+                    <a href="{{ route('user-approvals.index') }}" class="btn btn-success btn-block mb-2">
+                        <i class="fas fa-user-check"></i> Aprovar Usuários Pendentes
+                    </a>
+                    <a href="{{ route('auditoria.index') }}" class="btn btn-info btn-block mb-2">
+                        <i class="fas fa-history"></i> Visualizar Auditoria
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
 @endsection
 
 @section('scripts')
@@ -137,62 +123,6 @@
             }, 5000);
         }
 
-        // Adicionar listener para o formulário de senha
-        const passwordForm = document.querySelector('form[action="{{ route('profile.update-password') }}"]');
-        const updatePasswordBtn = document.getElementById('updatePasswordBtn');
-
-        if (passwordForm && updatePasswordBtn) {
-            passwordForm.addEventListener('submit', function(e) {
-                // Mostrar mensagem de sucesso imediatamente
-                const alertDiv = document.createElement('div');
-                alertDiv.className = 'alert alert-success alert-dismissible fade show';
-                alertDiv.innerHTML = '<i class="icon fas fa-check"></i> Senha atualizada com sucesso!';
-                alertDiv.style.position = 'fixed';
-                alertDiv.style.top = '20px';
-                alertDiv.style.right = '20px';
-                alertDiv.style.zIndex = '9999';
-                alertDiv.style.minWidth = '300px';
-
-                document.body.appendChild(alertDiv);
-
-                // Desabilitar botão para evitar duplo submit
-                updatePasswordBtn.disabled = true;
-                updatePasswordBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Atualizando...';
-
-                // Remover mensagem após 3 segundos
-                setTimeout(() => {
-                    alertDiv.remove();
-                }, 3000);
-            });
-        }
-
-        // Função para alternar visibilidade da senha
-        function togglePasswordVisibility() {
-            const passwordInput = document.getElementById('password');
-            const toggleIcon = document.getElementById('togglePassword');
-
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                toggleIcon.textContent = '🙈';
-            } else {
-                passwordInput.type = 'password';
-                toggleIcon.textContent = '👁️';
-            }
-        }
-
-        // Função para alternar visibilidade da confirmação de senha
-        function togglePasswordConfirmationVisibility() {
-            const passwordInput = document.getElementById('password_confirmation');
-            const toggleIcon = document.getElementById('togglePasswordConfirmation');
-
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                toggleIcon.textContent = '🙈';
-            } else {
-                passwordInput.type = 'password';
-                toggleIcon.textContent = '👁️';
-            }
-        }
     });
 </script>
 @endsection

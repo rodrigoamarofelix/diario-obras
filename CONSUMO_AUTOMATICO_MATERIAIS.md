@@ -64,7 +64,7 @@ Antes:
 - Atividade usa: 5 m³
 - Após: 13 m³ (< mínimo de 15!)
 
-Resultado: 
+Resultado:
 - Consumo registrado
 - ALERTA gerado automaticamente
 - Notificação enviada
@@ -76,7 +76,7 @@ Antes:
 - Estoque Cimento: 5 sacas
 - Atividade precisa: 10 sacas
 
-Resultado: 
+Resultado:
 - Erro: "Estoque insuficiente!"
 - Atividade pode ser concluída mas com alerta
 - Sistema mostra mensagem de erro
@@ -133,7 +133,7 @@ if ($atividade->podeConsumirMateriais()) {
 if ($request->status === 'concluido' && $statusAnterior !== 'concluido') {
     // Processa consumo automático
     $consumo = $atividade->processarConsumoMateriais();
-    
+
     // Mensagem de sucesso com quantidade consumida
     $mensagem = 'Atividade concluída! X materiais consumidos.';
 }
@@ -231,8 +231,8 @@ Status: Concluído
 
 ### 4. Verificar Resultado:
 ```sql
-SELECT nome_material, estoque_atual, estoque_minimo 
-FROM material_obras 
+SELECT nome_material, estoque_atual, estoque_minimo
+FROM material_obras
 WHERE nome_material = 'Tijolo';
 
 -- Resultado esperado:
@@ -251,15 +251,15 @@ WHERE nome_material = 'Tijolo';
 
 ## 🎯 VANTAGENS:
 
-✅ **Automático**: Não precisa cadastrar saída manualmente  
-✅ **Rastreável**: Registra todas as saídas  
-✅ **Seguro**: Valida estoque antes de consumir  
-✅ **Inteligente**: Alerta quando estoque baixo  
-✅ **Auditável**: Registro completo de movimentações  
+✅ **Automático**: Não precisa cadastrar saída manualmente
+✅ **Rastreável**: Registra todas as saídas
+✅ **Seguro**: Valida estoque antes de consumir
+✅ **Inteligente**: Alerta quando estoque baixo
+✅ **Auditável**: Registro completo de movimentações
 
 ---
 
-**Implementado em**: 28/10/2025  
-**Branch**: `feature/funcionalidades-essenciais-estoque`  
+**Implementado em**: 28/10/2025
+**Branch**: `feature/funcionalidades-essenciais-estoque`
 **Commit**: `a621a23`
 

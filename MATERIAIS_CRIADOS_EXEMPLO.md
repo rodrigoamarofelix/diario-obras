@@ -82,12 +82,12 @@ http://localhost:3000/diario-obras/materiais
 
 ### 2. Via SQL:
 ```sql
-SELECT 
+SELECT
     nome_material,
     estoque_atual,
     estoque_minimo,
     estoque_maximo,
-    CASE 
+    CASE
         WHEN estoque_atual <= estoque_minimo * 0.5 THEN 'CRÍTICO'
         WHEN estoque_atual <= estoque_minimo THEN 'BAIXO'
         WHEN estoque_atual >= estoque_maximo THEN 'MÁXIMO'
@@ -166,7 +166,7 @@ TOTAL:                R$ 18.950,00
 
 ---
 
-**Data**: 28/10/2025  
-**Seeder**: MaterialEstoqueSeeder  
+**Data**: 28/10/2025
+**Seeder**: MaterialEstoqueSeeder
 **Total**: 3 materiais criados com controle de estoque completo
 

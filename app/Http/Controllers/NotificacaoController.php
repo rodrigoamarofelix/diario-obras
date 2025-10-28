@@ -13,28 +13,34 @@ class NotificacaoController extends Controller
      */
     public function index(Request $request)
     {
-        $user = auth()->user();
-        $tipo = $request->get('tipo', 'todas');
-        $perPage = $request->get('per_page', 20);
+        // Se for requisição AJAX/API, retornar JSON
+        if ($request->expectsJson()) {
+            $user = auth()->user();
+            $tipo = $request->get('tipo', 'todas');
+            $perPage = $request->get('per_page', 20);
 
-        $query = $user->notificacoes();
+            $query = $user->notificacoes();
 
-        if ($tipo !== 'todas') {
-            $query->where('tipo', $tipo);
+            if ($tipo !== 'todas') {
+                $query->where('tipo', $tipo);
+            }
+
+            $notificacoes = $query->paginate($perPage);
+
+            return response()->json([
+                'notificacoes' => $notificacoes->items(),
+                'pagination' => [
+                    'current_page' => $notificacoes->currentPage(),
+                    'last_page' => $notificacoes->lastPage(),
+                    'per_page' => $notificacoes->perPage(),
+                    'total' => $notificacoes->total(),
+                ],
+                'nao_lidas' => $user->contarNotificacoesNaoLidas(),
+            ]);
         }
 
-        $notificacoes = $query->paginate($perPage);
-
-        return response()->json([
-            'notificacoes' => $notificacoes->items(),
-            'pagination' => [
-                'current_page' => $notificacoes->currentPage(),
-                'last_page' => $notificacoes->lastPage(),
-                'per_page' => $notificacoes->perPage(),
-                'total' => $notificacoes->total(),
-            ],
-            'nao_lidas' => $user->contarNotificacoesNaoLidas(),
-        ]);
+        // Retornar view HTML para navegador
+        return view('notificacoes.index');
     }
 
     /**

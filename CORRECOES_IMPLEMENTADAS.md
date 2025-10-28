@@ -56,7 +56,7 @@ public function destroy(MaterialObra $material)
 {
     // Soft delete - não remove fisicamente, apenas marca como deletado
     $material->delete();
-    
+
     return redirect()->route('diario-obras.materiais.index')
         ->with('success', 'Material excluído com sucesso! (Pode ser restaurado)');
 }
@@ -159,12 +159,12 @@ DELETE /diario-obras/materiais/{id}
 
 ### 5. Verificar no Banco:
 ```sql
-SELECT 
-    id, 
-    nome_material, 
-    estoque_atual, 
+SELECT
+    id,
+    nome_material,
+    estoque_atual,
     estoque_minimo,
-    deleted_at 
+    deleted_at
 FROM material_obras;
 ```
 
@@ -192,7 +192,7 @@ FROM material_obras;
 
 ---
 
-**Branch**: `feature/funcionalidades-essenciais-estoque`  
-**Commit**: `1a62cb8`  
+**Branch**: `feature/funcionalidades-essenciais-estoque`
+**Commit**: `1a62cb8`
 **Data**: 28/10/2025
 

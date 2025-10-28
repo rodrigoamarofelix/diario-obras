@@ -144,3 +144,4 @@ Para completar a implementação dos perfis, é necessário:
 3. Adicionar verificação `canEdit()` nos formulários de criação
 4. Implementar filtros de dados por perfil em controllers que listam dados
 
+

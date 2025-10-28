@@ -150,7 +150,7 @@ Status: Concluído
 
 ---
 
-**Branch**: `feature/funcionalidades-essenciais-estoque`  
-**Total de Commits**: 15  
+**Branch**: `feature/funcionalidades-essenciais-estoque`
+**Total de Commits**: 15
 **Data**: 28/10/2025
 

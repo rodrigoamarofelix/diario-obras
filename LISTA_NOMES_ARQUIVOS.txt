@@ -1,0 +1,77 @@
+===============================================
+📸 LISTA COMPLETA DE NOMES PARA SALVAR
+===============================================
+Sistema: Diário de Obras
+Total: 28 screenshots
+Formato: PNG
+
+===============================================
+🔐 AUTENTICAÇÃO E SEGURANÇA (3)
+===============================================
+01_login.png              - Tela de Login
+02_perfil.png             - Perfil do Usuário
+03_2fa.png                - Autenticação 2FA
+
+===============================================
+📊 DASHBOARD (1)
+===============================================
+04_dashboard.png           - Dashboard Principal
+
+===============================================
+⚙️ MÓDULO ADMINISTRATIVO (4)
+===============================================
+05_usuarios.png            - Gerenciamento de Usuários
+06_aprovacao.png           - Aprovação de Usuários
+07_auditoria.png           - Sistema de Auditoria
+08_backup.png              - Sistema de Backup
+
+===============================================
+⚙️ MÓDULO PARAMETRIZAÇÃO (8)
+===============================================
+09_funcoes.png             - Cadastro de Funções
+10_empresas.png            - Cadastro de Empresas
+11_lotacoes.png            - Cadastro de Lotações
+12_pessoas.png             - Cadastro de Pessoas
+13_contratos.png           - Gestão de Contratos
+14_catalogos.png           - Catálogos
+15_medicoes.png            - Medições
+16_pagamentos.png          - Pagamentos
+
+===============================================
+🏗️ MÓDULO DIÁRIO DE OBRAS (7)
+===============================================
+17_dashboard_obras.png     - Dashboard do Diário de Obras
+18_projetos.png            - Gestão de Projetos
+19_equipes.png             - Registro de Equipes
+20_atividades.png          - Atividades de Obra
+21_materiais.png           - Materiais de Obra
+22_fotos.png               - Fotos de Obra
+23_relatorios_obras.png    - Relatórios Avançados
+
+===============================================
+🔧 FUNCIONALIDADES AVANÇADAS (5)
+===============================================
+24_exportacao.png          - Exportação de Dados
+25_workflow.png            - Sistema de Workflow
+26_busca.png               - Busca Avançada
+27_notificacoes.png        - Sistema de Notificações
+28_relatorios.png          - Relatórios Gerais
+
+===============================================
+✅ TOTAL: 28 arquivos PNG
+===============================================
+
+🐼 DICAS DE CAPTURA:
+- Use extensão GoFullPage para capturas completas
+- Salve em alta resolução (mínimo 1366x768)
+- Certifique-se que os textos estão legíveis
+- Todos os arquivos devem ser PNG
+
+📝 DEPOIS DE CAPTURAR:
+1. Mova todos os arquivos PNG para a pasta do projeto
+2. Edite documentacao_com_prints.html
+3. Descomente as linhas <img> correspondentes
+4. Gere o PDF (Ctrl+P → Salvar como PDF)
+
+
+

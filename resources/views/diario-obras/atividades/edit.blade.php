@@ -289,7 +289,7 @@
     function atualizarBotoesRemover() {
         const botoes = document.querySelectorAll('.remover-material');
         const itens = document.querySelectorAll('.material-item');
-        
+
         botoes.forEach((botao, index) => {
             if (itens.length > 1) {
                 botao.disabled = false;

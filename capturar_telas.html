@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Captura Rápida de Telas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .section h2 {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .tela-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .tela-item a {
+            flex: 1;
+            text-decoration: none;
+            color: #667eea;
+            font-weight: bold;
+            padding: 10px 20px;
+            background: #e3f2fd;
+            border-radius: 5px;
+            transition: all 0.3s;
+            display: block;
+            text-align: center;
+        }
+
+        .tela-item a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .tela-info {
+            flex-shrink: 0;
+            text-align: right;
+            min-width: 120px;
+        }
+
+        .tela-nome {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .tela-numero {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .contador {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #667eea;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .instrucoes {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #2196F3;
+        }
+
+        .instrucoes h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+        }
+
+        .instrucoes ol {
+            margin-left: 20px;
+        }
+
+        .btn-login {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📸 Captura Rápida de Telas do Sistema</h1>
+
+        <div class="contador">
+            📊 28 Telas
+        </div>
+
+        <div class="instrucoes">
+            <h3>📝 Instruções Rápidas</h3>
+            <ol>
+                <li>Clique no botão "Fazer Login" abaixo (ou faça login manualmente)</li>
+                <li>Instale a extensão GoFullPage no Chrome: <a
+                        href="https://chrome.google.com/webstore/detail/gofullpage-full-page-scre/"
+                        target="_blank">Instalar</a></li>
+                <li>Clique em cada link abaixo (abre em nova aba)</li>
+                <li>Clique no ícone da extensão para capturar a página completa</li>
+                <li>Salve como: 01_login.png, 02_perfil.png, etc.</li>
+            </ol>
+        </div>
+
+        <!-- Botão de Login -->
+        <a href="http://localhost:3000/" target="_blank" class="btn-login">
+            🔐 Fazer Login (Email: admin@test.com | Senha: password)
+        </a>
+
+        <!-- Autenticação e Segurança -->
+        <div class="section">
+            <h2>🔐 Autenticação e Segurança (3 telas)</h2>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#01</div>
+                    <div class="tela-nome">Login</div>
+                </div>
+                <a href="http://localhost:3000/" target="_blank">Abrir Tela de Login</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#02</div>
+                    <div class="tela-nome">Perfil</div>
+                </div>
+                <a href="http://localhost:3000/profile" target="_blank">Abrir Perfil do Usuário</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#03</div>
+                    <div class="tela-nome">2FA</div>
+                </div>
+                <a href="http://localhost:3000/two-factor" target="_blank">Abrir Autenticação 2FA</a>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="section">
+            <h2>📊 Dashboard Principal (1 tela)</h2>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#04</div>
+                    <div class="tela-nome">Dashboard</div>
+                </div>
+                <a href="http://localhost:3000/dashboard" target="_blank">Abrir Dashboard</a>
+            </div>
+        </div>
+
+        <!-- Módulo Administrativo -->
+        <div class="section">
+            <h2>⚙️ Módulo Administrativo (4 telas)</h2>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#05</div>
+                    <div class="tela-nome">Usuários</div>
+                </div>
+                <a href="http://localhost:3000/users" target="_blank">Abrir Gerenciamento de Usuários</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#06</div>
+                    <div class="tela-nome">Aprovação</div>
+                </div>
+                <a href="http://localhost:3000/user-approvals" target="_blank">Abrir Aprovação de Usuários</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#07</div>
+                    <div class="tela-nome">Auditoria</div>
+                </div>
+                <a href="http://localhost:3000/auditoria" target="_blank">Abrir Sistema de Auditoria</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#08</div>
+                    <div class="tela-nome">Backup</div>
+                </div>
+                <a href="http://localhost:3000/backup" target="_blank">Abrir Sistema de Backup</a>
+            </div>
+        </div>
+
+        <!-- Módulo de Parametrização -->
+        <div class="section">
+            <h2>⚙️ Módulo de Parametrização (8 telas)</h2>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#09</div>
+                    <div class="tela-nome">Funções</div>
+                </div>
+                <a href="http://localhost:3000/funcoes" target="_blank">Abrir Cadastro de Funções</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#10</div>
+                    <div class="tela-nome">Empresas</div>
+                </div>
+                <a href="http://localhost:3000/empresas" target="_blank">Abrir Cadastro de Empresas</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#11</div>
+                    <div class="tela-nome">Lotações</div>
+                </div>
+                <a href="http://localhost:3000/lotacao" target="_blank">Abrir Cadastro de Lotações</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#12</div>
+                    <div class="tela-nome">Pessoas</div>
+                </div>
+                <a href="http://localhost:3000/pessoa" target="_blank">Abrir Cadastro de Pessoas</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#13</div>
+                    <div class="tela-nome">Contratos</div>
+                </div>
+                <a href="http://localhost:3000/contrato" target="_blank">Abrir Gestão de Contratos</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#14</div>
+                    <div class="tela-nome">Catálogos</div>
+                </div>
+                <a href="http://localhost:3000/catalogo" target="_blank">Abrir Catálogos</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#15</div>
+                    <div class="tela-nome">Medições</div>
+                </div>
+                <a href="http://localhost:3000/medicao" target="_blank">Abrir Medições</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#16</div>
+                    <div class="tela-nome">Pagamentos</div>
+                </div>
+                <a href="http://localhost:3000/pagamento" target="_blank">Abrir Pagamentos</a>
+            </div>
+        </div>
+
+        <!-- Módulo Diário de Obras -->
+        <div class="section">
+            <h2>🏗️ Módulo Diário de Obras (7 telas)</h2>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#17</div>
+                    <div class="tela-nome">Dashboard Obras</div>
+                </div>
+                <a href="http://localhost:3000/diario-obras" target="_blank">Abrir Dashboard do Diário de Obras</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#18</div>
+                    <div class="tela-nome">Projetos</div>
+                </div>
+                <a href="http://localhost:3000/diario-obras/projetos" target="_blank">Abrir Gestão de Projetos</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#19</div>
+                    <div class="tela-nome">Equipes</div>
+                </div>
+                <a href="http://localhost:3000/diario-obras/equipe" target="_blank">Abrir Registro de Equipes</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#20</div>
+                    <div class="tela-nome">Atividades</div>
+                </div>
+                <a href="http://localhost:3000/diario-obras/atividades" target="_blank">Abrir Atividades de Obra</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#21</div>
+                    <div class="tela-nome">Materiais</div>
+                </div>
+                <a href="http://localhost:3000/diario-obras/materiais" target="_blank">Abrir Materiais de Obra</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#22</div>
+                    <div class="tela-nome">Fotos</div>
+                </div>
+                <a href="http://localhost:3000/diario-obras/fotos" target="_blank">Abrir Fotos de Obra</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#23</div>
+                    <div class="tela-nome">Relatórios Obras</div>
+                </div>
+                <a href="http://localhost:3000/diario-obras/relatorios" target="_blank">Abrir Relatórios Avançados</a>
+            </div>
+        </div>
+
+        <!-- Funcionalidades Avançadas -->
+        <div class="section">
+            <h2>🔧 Funcionalidades Avançadas (5 telas)</h2>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#24</div>
+                    <div class="tela-nome">Exportação</div>
+                </div>
+                <a href="http://localhost:3000/exports" target="_blank">Abrir Exportação de Dados</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#25</div>
+                    <div class="tela-nome">Workflow</div>
+                </div>
+                <a href="http://localhost:3000/workflow" target="_blank">Abrir Sistema de Workflow</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#26</div>
+                    <div class="tela-nome">Busca</div>
+                </div>
+                <a href="http://localhost:3000/search" target="_blank">Abrir Busca Avançada</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#27</div>
+                    <div class="tela-nome">Notificações</div>
+                </div>
+                <a href="http://localhost:3000/notificacoes" target="_blank">Abrir Sistema de Notificações</a>
+            </div>
+            <div class="tela-item">
+                <div class="tela-info">
+                    <div class="tela-numero">#28</div>
+                    <div class="tela-nome">Relatórios</div>
+                </div>
+                <a href="http://localhost:3000/reports" target="_blank">Abrir Relatórios Gerais</a>
+            </div>
+        </div>
+
+        <div style="text-align: center; padding: 40px 20px; color: #666;">
+            <p><strong>Sistema de Diário de Obras</strong></p>
+            <p>Versão 1.0.0 Estável</p>
+            <p style="margin-top: 20px; font-size: 0.9em;">© 2025 - Rodrigo Amaral Felix</p>
+        </div>
+    </div>
+</body>
+
+</html>

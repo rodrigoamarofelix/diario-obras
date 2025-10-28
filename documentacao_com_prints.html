@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentação com Prints - Sistema de Diário de Obras</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .module {
+            background: white;
+            margin-bottom: 30px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            page-break-inside: avoid;
+        }
+
+        .module h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .screen {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+
+        .screen h3 {
+            color: #555;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .screen p {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .features {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .features li {
+            margin-bottom: 5px;
+            color: #666;
+        }
+
+        .icon {
+            display: inline-block;
+            width: 30px;
+            text-align: center;
+            font-size: 1.2em;
+        }
+
+        .screenshot {
+            margin: 20px 0;
+            text-align: center;
+            border: 2px dashed #ccc;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 5px;
+        }
+
+        .screenshot img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .screenshot-placeholder {
+            background: #e0e0e0;
+            color: #666;
+            padding: 60px 20px;
+            text-align: center;
+            border-radius: 5px;
+            font-size: 1.1em;
+        }
+
+        .version-info {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            border-left: 4px solid #2196F3;
+        }
+
+        .version-info h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+        }
+
+        @media print {
+            .module {
+                page-break-inside: avoid;
+            }
+
+            body {
+                background: white;
+            }
+
+            .screenshot {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ Sistema de Diário de Obras</h1>
+            <p>Documentação Completa com Prints das Telas</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Versão 1.0.0 Estável | 26/10/2025</p>
+        </div>
+
+        <div class="version-info">
+            <h3>ℹ️ Instruções</h3>
+            <p>Para adicionar os prints das telas:</p>
+            <ol style="margin-left: 20px; margin-top: 10px;">
+                <li>Capture screenshots de cada tela do sistema</li>
+                <li>Salve os arquivos com os nomes sugeridos (ex: 01_login.png)</li>
+                <li>Edite este HTML e substitua os placeholders pelas imagens</li>
+                <li>Ex: <code>&lt;img src="01_login.png" alt="Login"&gt;</code></li>
+            </ol>
+        </div>
+
+        <!-- MÓDULO: AUTENTICAÇÃO -->
+        <div class="module">
+            <h2>🔐 Autenticação e Segurança</h2>
+
+            <div class="screen">
+                <h3><span class="icon">🔑</span> Tela de Login</h3>
+                <p><strong>Rota:</strong> / (raiz do sistema)</p>
+                <p><strong>Descrição:</strong> Tela inicial de autenticação do sistema. Usuários devem inserir
+                    credenciais para acessar o sistema.</p>
+                <ul class="features">
+                    <li>Campo para email/usuário</li>
+                    <li>Campo para senha</li>
+                    <li>Opção de lembrar credenciais</li>
+                    <li>Link para recuperação de senha</li>
+                    <li>Suporte para autenticação 2FA quando habilitada</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="01_login.png" alt="Tela de Login">
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">👤</span> Perfil do Usuário</h3>
+                <p><strong>Rota:</strong> /profile</p>
+                <p><strong>Descrição:</strong> Permite ao usuário visualizar e editar suas informações pessoais.</p>
+                <ul class="features">
+                    <li>Visualização de dados pessoais</li>
+                    <li>Edição de informações</li>
+                    <li>Alteração de senha</li>
+                    <li>Configuração de preferências</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="02_perfil.png" alt="Perfil do Usuário">
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">🔒</span> Autenticação 2FA (Dois Fatores)</h3>
+                <p><strong>Rota:</strong> /two-factor</p>
+                <p><strong>Descrição:</strong> Interface para configuração e gerenciamento da autenticação de dois
+                    fatores.</p>
+                <ul class="features">
+                    <li>Geração de código secreto QR</li>
+                    <li>Ativar/desativar 2FA</li>
+                    <li>Códigos de backup para recuperação</li>
+                    <li>Regeneração de códigos de backup</li>
+                    <li>Verificação de código OTP</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="03_2fa.png" alt="Autenticação 2FA">
+                </div>
+            </div>
+        </div>
+
+        <!-- MÓDULO: DASHBOARD -->
+        <div class="module">
+            <h2>📊 Dashboard Principal</h2>
+
+            <div class="screen">
+                <h3><span class="icon">🏠</span> Dashboard</h3>
+                <p><strong>Rota:</strong> /dashboard</p>
+                <p><strong>Descrição:</strong> Tela principal do sistema, exibindo informações consolidadas e acesso
+                    rápido aos módulos principais.</p>
+                <ul class="features">
+                    <li>Visão geral das operações recentes</li>
+                    <li>Estatísticas de obras em andamento</li>
+                    <li>Resumo de equipes ativas</li>
+                    <li>Gráficos e indicadores de performance</li>
+                    <li>Links rápidos para módulos principais</li>
+                    <li>Notificações e alertas</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="04_dashboard.png" alt="Dashboard">
+                </div>
+            </div>
+        </div>
+
+        <!-- MÓDULO: ADMINISTRAÇÃO -->
+        <div class="module">
+            <h2>⚙️ Módulo Administrativo</h2>
+
+            <div class="screen">
+                <h3><span class="icon">👥</span> Gerenciamento de Usuários</h3>
+                <p><strong>Rota:</strong> /users</p>
+                <p><strong>Descrição:</strong> Interface completa para gerenciamento de usuários do sistema.</p>
+                <ul class="features">
+                    <li>Listagem de todos os usuários</li>
+                    <li>Criação de novos usuários</li>
+                    <li>Edição de dados de usuários</li>
+                    <li>Ativação/desativação de contas</li>
+                    <li>Exclusão lógica (soft delete)</li>
+                    <li>Restauração de usuários excluídos</li>
+                    <li>Visualização de perfil detalhado</li>
+                    <li>Gestão de permissões</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="05_usuarios.png" alt="05 Usuarios">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">✓</span> Aprovação de Usuários</h3>
+                <p><strong>Rota:</strong> /user-approvals</p>
+                <p><strong>Descrição:</strong> Painel para aprovar ou rejeitar novos cadastros de usuários (apenas para
+                    Master).</p>
+                <ul class="features">
+                    <li>Lista de usuários pendentes de aprovação</li>
+                    <li>Aprovar novos cadastros</li>
+                    <li>Rejeitar cadastros</li>
+                    <li>Visualizar dados do usuário antes de aprovar</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="06_aprovacao.png" alt="06 Aprovacao">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">📋</span> Sistema de Auditoria</h3>
+                <p><strong>Rota:</strong> /auditoria</p>
+                <p><strong>Descrição:</strong> Rastreamento completo de todas as ações realizadas no sistema.</p>
+                <ul class="features">
+                    <li>Registro de todas as operações (criar, editar, excluir)</li>
+                    <li>Informações de quem fez a ação</li>
+                    <li>Data e hora de cada operação</li>
+                    <li>Dados anteriores e novos valores</li>
+                    <li>Filtros por usuário, data e tipo de operação</li>
+                    <li>Auditoria de Pessoas, Contratos, Lotações e Usuários</li>
+                    <li>Visualização detalhada de cada registro</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="07_auditoria.png" alt="07 Auditoria">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">💾</span> Sistema de Backup</h3>
+                <p><strong>Rota:</strong> /backup</p>
+                <p><strong>Descrição:</strong> Gerenciamento completo de backups do sistema.</p>
+                <ul class="features">
+                    <li>Listagem de backups disponíveis</li>
+                    <li>Criação de backup manual (apenas Master)</li>
+                    <li>Download de backups</li>
+                    <li>Restauração de backups</li>
+                    <li>Exclusão de backups antigos</li>
+                    <li>Limpeza automática de backups antigos</li>
+                    <li>Agendamento de backups automáticos</li>
+                    <li>Estatísticas de espaço utilizado</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="08_backup.png" alt="08 Backup">
+
+                </div>
+            </div>
+        </div>
+
+        <!-- MÓDULO: PARAMETRIZAÇÃO -->
+        <div class="module">
+            <h2>⚙️ Módulo de Parametrização</h2>
+
+            <div class="screen">
+                <h3><span class="icon">👔</span> Cadastro de Funções</h3>
+                <p><strong>Rota:</strong> /funcoes</p>
+                <p><strong>Descrição:</strong> Gerenciamento de funções/cargos dos funcionários.</p>
+                <ul class="features">
+                    <li>Listagem de todas as funções</li>
+                    <li>Criação de novas funções</li>
+                    <li>Edição de funções existentes</li>
+                    <li>Ativação/desativação de funções</li>
+                    <li>Exclusão lógica</li>
+                    <li>Restauração de funções excluídas</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="09_funcoes.png" alt="09 Funcoes">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">🏢</span> Cadastro de Empresas</h3>
+                <p><strong>Rota:</strong> /empresas</p>
+                <p><strong>Descrição:</strong> Gestão completa de empresas envolvidas nas obras.</p>
+                <ul class="features">
+                    <li>Cadastro de dados completos da empresa</li>
+                    <li>Validação de CNPJ</li>
+                    <li>Busca automática de CEP</li>
+                    <li>Ativação/desativação de empresas</li>
+                    <li>Exclusão lógica</li>
+                    <li>Restauração de empresas excluídas</li>
+                    <li>Listagem com filtros</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="10_empresas.png" alt="10 Empresas">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">📍</span> Cadastro de Lotações</h3>
+                <p><strong>Rota:</strong> /lotacao</p>
+                <p><strong>Descrição:</strong> Controle de lotações/organizações internas.</p>
+                <ul class="features">
+                    <li>Cadastro de novas lotações</li>
+                    <li>Listagem de lotações</li>
+                    <li>Edição de lotações existentes</li>
+                    <li>Exclusão lógica</li>
+                    <li>Restauração de lotações excluídas</li>
+                    <li>Vinculação de responsáveis</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="11_lotacoes.png" alt="11 Lotacoes">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">👤</span> Cadastro de Pessoas</h3>
+                <p><strong>Rota:</strong> /pessoa</p>
+                <p><strong>Descrição:</strong> Gestão completa de pessoas (funcionários, contratados, etc.).</p>
+                <ul class="features">
+                    <li>Cadastro completo de dados pessoais</li>
+                    <li>Consulta e validação de CPF na Receita Federal</li>
+                    <li>Revalidação de dados</li>
+                    <li>Edição de informações</li>
+                    <li>Exclusão lógica</li>
+                    <li>Restauração de pessoas excluídas</li>
+                    <li>Histórico de auditoria</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="12_pessoas.png" alt="12 Pessoas">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">📄</span> Gestão de Contratos</h3>
+                <p><strong>Rota:</strong> /contrato</p>
+                <p><strong>Descrição:</strong> Gerenciamento completo de contratos de obras.</p>
+                <ul class="features">
+                    <li>Cadastro de novos contratos</li>
+                    <li>Visualização de contratos</li>
+                    <li>Edição de dados contratuais</li>
+                    <li>Upload de anexos (planilhas, PDFs, etc.)</li>
+                    <li>Download de anexos</li>
+                    <li>Exclusão de anexos</li>
+                    <li>Exclusão lógica de contratos</li>
+                    <li>Restauração de contratos</li>
+                    <li>Histórico de auditoria</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="13_contratos.png" alt="13 Contratos">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">📚</span> Catálogos</h3>
+                <p><strong>Rota:</strong> /catalogo</p>
+                <p><strong>Descrição:</strong> Sistema de catálogos de serviços e materiais.</p>
+                <ul class="features">
+                    <li>Cadastro de itens de catálogo</li>
+                    <li>Listagem de catálogos</li>
+                    <li>Edição de catálogos</li>
+                    <li>Exclusão lógica</li>
+                    <li>Restauração de catálogos excluídos</li>
+                    <li>Associação com medições</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="14_catalogos.png" alt="14 Catalogos">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">📏</span> Medições</h3>
+                <p><strong>Rota:</strong> /medicao</p>
+                <p><strong>Descrição:</strong> Registro e controle de medições de obras.</p>
+                <ul class="features">
+                    <li>Cadastro de medições</li>
+                    <li>Associação com catálogos</li>
+                    <li>Cálculo automático de valores</li>
+                    <li>Vinculação com contratos</li>
+                    <li>Listagem com filtros</li>
+                    <li>Edição de medições</li>
+                    <li>Exclusão lógica</li>
+                    <li>Restauração de medições</li>
+                    <li>Workflow de aprovação</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="15_medicoes.png" alt="15 Medicoes">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">💰</span> Pagamentos</h3>
+                <p><strong>Rota:</strong> /pagamento</p>
+                <p><strong>Descrição:</strong> Controle de pagamentos vinculados a medições.</p>
+                <ul class="features">
+                    <li>Registro de pagamentos</li>
+                    <li>Vinculação com medições</li>
+                    <li>Busca automática de data de medição</li>
+                    <li>Controle de status de pagamento</li>
+                    <li>Listagem com filtros</li>
+                    <li>Edição de pagamentos</li>
+                    <li>Exclusão lógica</li>
+                    <li>Restauração de pagamentos</li>
+                    <li>Workflow de aprovação</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="16_pagamentos.png" alt="16 Pagamentos">
+
+                </div>
+            </div>
+        </div>
+
+        <!-- MÓDULO: DIÁRIO DE OBRAS -->
+        <div class="module">
+            <h2>🏗️ Módulo Diário de Obras</h2>
+
+            <div class="screen">
+                <h3><span class="icon">📐</span> Dashboard do Diário de Obras</h3>
+                <p><strong>Rota:</strong> /diario-obras</p>
+                <p><strong>Descrição:</strong> Visão geral de todas as obras ativas e métricas consolidadas.</p>
+                <ul class="features">
+                    <li>Listagem de projetos ativos</li>
+                    <li>Estatísticas de equipes</li>
+                    <li>Atividades recentes</li>
+                    <li>Materiais utilizados</li>
+                    <li>Fotos recentes da obra</li>
+                    <li>Links rápidos para módulos</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="17_dashboard_obras.png" alt="17 Dashboard Obras">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">📁</span> Gestão de Projetos</h3>
+                <p><strong>Rota:</strong> /diario-obras/projetos</p>
+                <p><strong>Descrição:</strong> Gerenciamento completo de projetos de obra.</p>
+                <ul class="features">
+                    <li>Criação de novos projetos</li>
+                    <li>Visualização de projetos</li>
+                    <li>Edição de dados do projeto</li>
+                    <li>Exclusão de projetos</li>
+                    <li>Listagem com filtros</li>
+                    <li>Controle de status (ativo/inativo)</li>
+                    <li>Vinculação com empresas e contratos</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="18_projetos.png" alt="18 Projetos">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">👥</span> Registro de Equipes</h3>
+                <p><strong>Rota:</strong> /diario-obras/equipe</p>
+                <p><strong>Descrição:</strong> Controle diário de equipes de trabalho na obra.</p>
+                <ul class="features">
+                    <li>Registro de equipe por data</li>
+                    <li>Vinculação com projeto</li>
+                    <li>Cadastro de funcionários da equipe</li>
+                    <li>Controle de horários (entrada, saída, almoço)</li>
+                    <li>Cálculo automático de horas trabalhadas</li>
+                    <li>Agrupamento por projeto e data</li>
+                    <li>Exibição em cards expansíveis</li>
+                    <li>Edição de registros</li>
+                    <li>Exclusão lógica</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="19_equipes.png" alt="19 Equipes">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">✅</span> Atividades de Obra</h3>
+                <p><strong>Rota:</strong> /diario-obras/atividades</p>
+                <p><strong>Descrição:</strong> Registro e acompanhamento de atividades realizadas na obra.</p>
+                <ul class="features">
+                    <li>Criação de novas atividades</li>
+                    <li>Seleção de projeto</li>
+                    <li>Definição de data e responsável</li>
+                    <li>Seleção de tipo de atividade</li>
+                    <li>Controle de status</li>
+                    <li>Campo de observações</li>
+                    <li>Cálculo automático de tempo gasto</li>
+                    <li>Listagem filtrada por projeto</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="20_atividades.png" alt="20 Atividades">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">🧱</span> Materiais de Obra</h3>
+                <p><strong>Rota:</strong> /diario-obras/materiais</p>
+                <p><strong>Descrição:</strong> Controle de materiais utilizados nas obras.</p>
+                <ul class="features">
+                    <li>Cadastro de materiais</li>
+                    <li>Vinculação com projeto</li>
+                    <li>Registro de quantidade utilizada</li>
+                    <li>Controle de estoque</li>
+                    <li>Listagem por projeto</li>
+                    <li>Edição de materiais</li>
+                    <li>Exclusão lógica</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="21_materiais.png" alt="21 Materiais">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">📸</span> Fotos de Obra</h3>
+                <p><strong>Rota:</strong> /diario-obras/fotos</p>
+                <p><strong>Descrição:</strong> Sistema completo para registro fotográfico da obra com localização GPS.
+                </p>
+                <ul class="features">
+                    <li>Upload individual ou múltiplo de fotos</li>
+                    <li>Vinculação com projeto</li>
+                    <li>Captura automática de coordenadas GPS</li>
+                    <li>Visualização de mapa com localização</li>
+                    <li>Descrição e tags para cada foto</li>
+                    <li>Galeria de fotos por projeto</li>
+                    <li>Zoom e visualização em tela cheia</li>
+                    <li>Sistema offline para mobile</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="22_fotos.png" alt="22 Fotos">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">📊</span> Relatórios Avançados</h3>
+                <p><strong>Rota:</strong> /diario-obras/relatorios</p>
+                <p><strong>Descrição:</strong> Geração de relatórios detalhados das obras.</p>
+                <ul class="features">
+                    <li>Relatório por projeto (completo)</li>
+                    <li>Relatório de produtividade</li>
+                    <li>Relatório de custos</li>
+                    <li>Filtros por período, projeto, equipe</li>
+                    <li>Exportação em PDF e Excel</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="23_relatorios_obras.png" alt="23 Relatorios Obras">
+
+                </div>
+            </div>
+        </div>
+
+        <!-- FUNCIONALIDADES AVANÇADAS -->
+        <div class="module">
+            <h2>🔧 Funcionalidades Avançadas</h2>
+
+            <div class="screen">
+                <h3><span class="icon">📤</span> Exportação de Dados</h3>
+                <p><strong>Rota:</strong> /exports</p>
+                <p><strong>Descrição:</strong> Sistema de exportação de dados em múltiplos formatos.</p>
+                <ul class="features">
+                    <li>Exportação de contratos em PDF e Excel</li>
+                    <li>Exportação de medições em PDF e Excel</li>
+                    <li>Exportação de pagamentos em PDF e Excel</li>
+                    <li>Relatório financeiro em PDF</li>
+                    <li>Filtros personalizados antes da exportação</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="24_exportacao.png" alt="24 Exportacao">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">✓</span> Sistema de Workflow</h3>
+                <p><strong>Rota:</strong> /workflow</p>
+                <p><strong>Descrição:</strong> Sistema de aprovação e fluxo de trabalho para medições e pagamentos.</p>
+                <ul class="features">
+                    <li>Listagem de itens pendentes de aprovação</li>
+                    <li>Aprovação de medições e pagamentos</li>
+                    <li>Rejeição com justificativa</li>
+                    <li>Suspensão temporária</li>
+                    <li>Marcar como em análise</li>
+                    <li>Criação de workflow para medições</li>
+                    <li>Criação de workflow para pagamentos</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="25_workflow.png" alt="25 Workflow">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">🔍</span> Busca Avançada</h3>
+                <p><strong>Rota:</strong> /search</p>
+                <p><strong>Descrição:</strong> Sistema de busca unificada em todos os módulos.</p>
+                <ul class="features">
+                    <li>Busca em pessoas, contratos, projetos</li>
+                    <li>Filtros avançados</li>
+                    <li>Busca por múltiplos critérios</li>
+                    <li>Resultados destacados</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="26_busca.png" alt="26 Busca">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">🔔</span> Sistema de Notificações</h3>
+                <p><strong>Rota:</strong> /notificacoes</p>
+                <p><strong>Descrição:</strong> Central de notificações do sistema.</p>
+                <ul class="features">
+                    <li>Listagem de todas as notificações</li>
+                    <li>Filtro de notificações não lidas</li>
+                    <li>Marcar como lida</li>
+                    <li>Marcar todas como lidas</li>
+                    <li>Exclusão de notificações</li>
+                    <li>Estatísticas de notificações</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="27_notificacoes.png" alt="27 Notificacoes">
+
+                </div>
+            </div>
+
+            <div class="screen">
+                <h3><span class="icon">📊</span> Relatórios Gerais</h3>
+                <p><strong>Rota:</strong> /reports</p>
+                <p><strong>Descrição:</strong> Sistema de geração de relatórios consolidados.</p>
+                <ul class="features">
+                    <li>Relatório dashboard</li>
+                    <li>Relatório financeiro</li>
+                    <li>Relatório de contratos</li>
+                    <li>Relatório de medições</li>
+                    <li>Relatório de pagamentos</li>
+                    <li>Relatório de usuários</li>
+                    <li>Filtros personalizados</li>
+                    <li>Exportação em PDF</li>
+                </ul>
+                <div class="screenshot">
+                    <img src="28_relatorios.png" alt="28 Relatorios">
+
+                </div>
+            </div>
+        </div>
+
+        <div class="version-info" style="margin-top: 40px;">
+            <h3>📝 Instruções para Completar</h3>
+            <p>Este documento contém a estrutura completa para todas as 28 telas. Para adicionar os prints:</p>
+            <ol style="margin-left: 20px; margin-top: 10px;">
+                <li>Capture screenshots de cada tela no sistema</li>
+                <li>Salve as imagens na mesma pasta do arquivo HTML</li>
+                <li>Use os nomes sugeridos nos placeholders (01_login.png até 28_relatorios.png)</li>
+                <li>Descomente as linhas <code>&lt;img&gt;</code> e comente os placeholders</li>
+                <li>Abra no navegador e imprima como PDF (Ctrl+P → Salvar como PDF)</li>
+            </ol>
+        </div>
+
+        <div style="text-align: center; padding: 40px 20px; color: #666;">
+            <p><strong>Sistema de Diário de Obras</strong></p>
+            <p>Versão 1.0.0 Estável</p>
+            <p>Desenvolvido com ❤️ usando Laravel</p>
+            <p style="margin-top: 20px; font-size: 0.9em;">© 2025 - Rodrigo Amaral Felix</p>
+        </div>
+    </div>
+</body>
+
+</html>

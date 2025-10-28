@@ -108,3 +108,4 @@
 2. Merge com main após testes
 3. Deploy em produção quando solicitado
 
+

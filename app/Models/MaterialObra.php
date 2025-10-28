@@ -15,6 +15,7 @@ class MaterialObra extends Model
         'projeto_id',
         'atividade_id',
         'nome_material',
+        'tipo',
         'descricao',
         'unidade_medida',
         'quantidade',

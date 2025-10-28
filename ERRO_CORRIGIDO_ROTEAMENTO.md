@@ -3,8 +3,8 @@
 ## ❌ Erro Original:
 
 ```
-Missing required parameter for [Route: diario-obras.materiais.edit] 
-[URI: diario-obras/materiais/{materiai}/edit] 
+Missing required parameter for [Route: diario-obras.materiais.edit]
+[URI: diario-obras/materiais/{materiai}/edit]
 [Missing parameter: materiai]
 ```
 
@@ -81,7 +81,7 @@ http://localhost:3000/diario-obras/materiais/1/edit
 
 ---
 
-**Erro corrigido em**: 28/10/2025  
-**Branch**: `feature/funcionalidades-essenciais-estoque`  
+**Erro corrigido em**: 28/10/2025
+**Branch**: `feature/funcionalidades-essenciais-estoque`
 **Arquivo modificado**: `routes/web.php`
 

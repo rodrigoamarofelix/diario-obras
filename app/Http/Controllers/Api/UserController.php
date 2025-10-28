@@ -45,7 +45,7 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
-            'profile' => 'required|in:master,admin,user',
+            'profile' => 'required|in:master,admin,user,gestor,fiscal,construtor,visualizador',
             'approval_status' => 'required|in:pending,aprovado,rejeitado',
         ]);
 
@@ -119,7 +119,7 @@ class UserController extends Controller
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|email|unique:users,email,' . $user->id,
             'password' => 'sometimes|required|string|min:6',
-            'profile' => 'sometimes|required|in:master,admin,user',
+            'profile' => 'sometimes|required|in:master,admin,user,gestor,fiscal,construtor,visualizador',
             'approval_status' => 'sometimes|required|in:pending,aprovado,rejeitado',
         ]);
 
