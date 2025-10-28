@@ -284,7 +284,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('api/atividades/projeto/{projeto}', [App\Http\Controllers\AtividadeObraController::class, 'getByProjeto'])->name('api.atividades.por-projeto');
 
         // Materiais de Obra
-        Route::resource('materiais', App\Http\Controllers\MaterialObraController::class);
+        Route::resource('materiais', App\Http\Controllers\MaterialObraController::class)->parameters([
+            'materiais' => 'material'
+        ]);
         Route::get('materiais/projeto/{projeto}', [App\Http\Controllers\MaterialObraController::class, 'porProjeto'])->name('materiais.por-projeto');
 
         // Fotos de Obra
