@@ -211,7 +211,9 @@ class MaterialObraController extends Controller
             ->where('tipo_movimento', 'entrada')
             ->where('estoque_atual', '>', 0)
             ->get(['id', 'nome_material', 'tipo', 'unidade_medida', 'estoque_atual']);
-
+        
+        \Log::info('API Materiais - Projeto: ' . $projeto->id, ['total' => $materiais->count(), 'materiais' => $materiais->toArray()]);
+        
         return response()->json($materiais);
     }
 }
