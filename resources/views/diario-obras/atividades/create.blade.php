@@ -292,25 +292,18 @@
             .then(response => response.json())
             .then(data => {
                 todosMateriais = data;
-                // Se já tiver um tipo selecionado, filtrar
-                const tipoSelecionado = document.getElementById('tipo').value;
-                if (tipoSelecionado) {
-                    filtrarMateriaisPorTipo(tipoSelecionado);
-                } else {
-                    materiaisDisponiveis = todosMateriais;
-                    atualizarSelectsMateriais();
-                }
+                // Mostrar todos os materiais do projeto
+                materiaisDisponiveis = todosMateriais;
+                atualizarSelectsMateriais();
             })
             .catch(error => console.error('Erro ao buscar materiais:', error));
     }
 
-    // Filtrar materiais pelo tipo da atividade
+    // Filtrar materiais - REMOVIDO filtro por tipo
+    // Todas as atividades podem usar materiais de qualquer tipo
     function filtrarMateriaisPorTipo(tipo) {
-        // Filtrar materiais que coincidem com o tipo da atividade
-        materiaisDisponiveis = todosMateriais.filter(material => {
-            // Se material é do tipo da atividade, ou se é "outros" (serve para qualquer tipo)
-            return material.tipo === tipo || material.tipo === 'outros';
-        });
+        // Mostrar todos os materiais disponíveis
+        materiaisDisponiveis = todosMateriais;
         atualizarSelectsMateriais();
     }
 
