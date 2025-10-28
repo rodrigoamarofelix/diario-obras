@@ -268,6 +268,7 @@
 <script>
     let materialIndex = 1;
     let materiaisDisponiveis = [];
+    let todosMateriais = [];
 
     // Buscar materiais do projeto ao selecionar projeto
     document.getElementById('projeto_id').addEventListener('change', function() {
@@ -277,15 +278,40 @@
         }
     });
 
+    // Filtrar materiais ao selecionar tipo da atividade
+    document.getElementById('tipo').addEventListener('change', function() {
+        const tipoSelecionado = this.value;
+        if (tipoSelecionado && todosMateriais.length > 0) {
+            filtrarMateriaisPorTipo(tipoSelecionado);
+        }
+    });
+
     // Buscar materiais do projeto
     function buscarMateriaisProjeto(projetoId) {
         fetch(`/diario-obras/api/materiais/projeto/${projetoId}`)
             .then(response => response.json())
             .then(data => {
-                materiaisDisponiveis = data;
-                atualizarSelectsMateriais();
+                todosMateriais = data;
+                // Se já tiver um tipo selecionado, filtrar
+                const tipoSelecionado = document.getElementById('tipo').value;
+                if (tipoSelecionado) {
+                    filtrarMateriaisPorTipo(tipoSelecionado);
+                } else {
+                    materiaisDisponiveis = todosMateriais;
+                    atualizarSelectsMateriais();
+                }
             })
             .catch(error => console.error('Erro ao buscar materiais:', error));
+    }
+
+    // Filtrar materiais pelo tipo da atividade
+    function filtrarMateriaisPorTipo(tipo) {
+        // Filtrar materiais que coincidem com o tipo da atividade
+        materiaisDisponiveis = todosMateriais.filter(material => {
+            // Se material é do tipo da atividade, ou se é "outros" (serve para qualquer tipo)
+            return material.tipo === tipo || material.tipo === 'outros';
+        });
+        atualizarSelectsMateriais();
     }
 
     // Atualizar todos os selects com materiais do projeto
