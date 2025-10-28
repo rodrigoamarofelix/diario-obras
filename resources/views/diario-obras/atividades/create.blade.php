@@ -295,7 +295,7 @@
             while (select.options.length > 1) {
                 select.remove(1);
             }
-            
+
             // Adicionar materiais disponíveis
             materiaisDisponiveis.forEach(material => {
                 const option = document.createElement('option');
@@ -312,7 +312,7 @@
     function carregarDadosMaterial(index) {
         const select = document.querySelector(`select[name="materiais[${index}][material_id]"]`);
         const selectedOption = select.options[select.selectedIndex];
-        
+
         if (selectedOption && selectedOption.value) {
             const unidadeField = document.querySelector(`input[name="materiais[${index}][unidade]"]`);
             unidadeField.value = selectedOption.dataset.unidade || '';
@@ -352,8 +352,9 @@
         materiaisDisponiveis.forEach(material => {
             const option = document.createElement('option');
             option.value = material.id;
-            option.textContent = `${material.nome_material} (${material.estoque_atual} ${material.unidade_medida})`;
+            option.textContent = `${material.nome_material} [Estoque: ${material.estoque_atual} ${material.unidade_medida}]`;
             option.dataset.unidade = material.unidade_medida;
+            option.dataset.tipo = material.tipo;
             novoSelect.appendChild(option);
         });
 
