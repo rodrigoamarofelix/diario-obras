@@ -6,6 +6,7 @@ use App\Models\AtividadeObra;
 use App\Models\Projeto;
 use App\Models\User;
 use App\Models\Pessoa;
+use App\Models\MaterialObra;
 use Illuminate\Http\Request;
 
 class AtividadeObraController extends Controller
@@ -67,6 +68,27 @@ class AtividadeObraController extends Controller
             'created_by' => auth()->id(),
         ]);
 
+        // Processar materiais vinculados
+        if ($request->has('materiais') && is_array($request->materiais)) {
+            foreach ($request->materiais as $materialData) {
+                if (!empty($materialData['nome']) && isset($materialData['quantidade'])) {
+                    MaterialObra::create([
+                        'projeto_id' => $atividade->projeto_id,
+                        'atividade_id' => $atividade->id,
+                        'nome_material' => $materialData['nome'],
+                        'descricao' => "Material para atividade: {$atividade->titulo}",
+                        'unidade_medida' => $materialData['unidade'] ?? 'unidade',
+                        'quantidade' => $materialData['quantidade'],
+                        'tipo_movimento' => 'entrada', // Será convertido em saída ao concluir
+                        'data_movimento' => $atividade->data_atividade,
+                        'observacoes' => 'Material vinculado à atividade',
+                        'responsavel_id' => auth()->id(),
+                        'created_by' => auth()->id(),
+                    ]);
+                }
+            }
+        }
+
         return redirect()->route('diario-obras.atividades.index')
             ->with('success', 'Atividade criada com sucesso!');
     }
@@ -111,7 +133,7 @@ class AtividadeObraController extends Controller
 
         // Verificar se status mudou para "concluido"
         $statusAnterior = $atividade->status;
-        
+
         $atividade->update([
             'projeto_id' => $request->projeto_id,
             'data_atividade' => $request->data_atividade,
@@ -128,16 +150,43 @@ class AtividadeObraController extends Controller
             'responsavel_id' => $request->responsavel_id,
         ]);
 
+        // Processar materiais atualizados
+        if ($request->has('materiais') && is_array($request->materiais)) {
+            // Remover materiais antigos (exceto os que já foram consumidos - com tipo saída)
+            $atividade->materiais()
+                ->where('tipo_movimento', 'entrada')
+                ->delete();
+
+            // Criar novos materiais vinculados
+            foreach ($request->materiais as $materialData) {
+                if (!empty($materialData['nome']) && isset($materialData['quantidade'])) {
+                    MaterialObra::create([
+                        'projeto_id' => $atividade->projeto_id,
+                        'atividade_id' => $atividade->id,
+                        'nome_material' => $materialData['nome'],
+                        'descricao' => "Material para atividade: {$atividade->titulo}",
+                        'unidade_medida' => $materialData['unidade'] ?? 'unidade',
+                        'quantidade' => $materialData['quantidade'],
+                        'tipo_movimento' => 'entrada',
+                        'data_movimento' => $atividade->data_atividade,
+                        'observacoes' => 'Material vinculado à atividade',
+                        'responsavel_id' => auth()->id(),
+                        'created_by' => auth()->id(),
+                    ]);
+                }
+            }
+        }
+
         // Se atividade foi concluída, processar consumo de materiais
         if ($request->status === 'concluido' && $statusAnterior !== 'concluido') {
             $consumo = $atividade->processarConsumoMateriais();
-            
+
             $mensagem = 'Atividade atualizada com sucesso!';
             if (!empty($consumo)) {
                 $sucesso = array_filter($consumo, fn($c) => $c['sucesso'] ?? false);
                 $mensagem .= ' ' . count($sucesso) . ' material(is) consumido(s) automaticamente.';
             }
-            
+
             return redirect()->route('diario-obras.atividades.index')
                 ->with('success', $mensagem);
         }
