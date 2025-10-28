@@ -196,6 +196,119 @@
                                     @enderror
                                 </div>
 
+                                <!-- Controle de Estoque -->
+                                <div class="card card-primary mt-3">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">
+                                            <i class="fas fa-cubes"></i>
+                                            Controle de Estoque
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label for="estoque_atual">Estoque Atual</label>
+                                                    <input type="number" class="form-control @error('estoque_atual') is-invalid @enderror"
+                                                           id="estoque_atual" name="estoque_atual"
+                                                           value="{{ old('estoque_atual') }}"
+                                                           min="0" step="0.001">
+                                                    <small class="form-text text-muted">Quantidade atual em estoque</small>
+                                                    @error('estoque_atual')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label for="estoque_minimo">Estoque Mínimo</label>
+                                                    <input type="number" class="form-control @error('estoque_minimo') is-invalid @enderror"
+                                                           id="estoque_minimo" name="estoque_minimo"
+                                                           value="{{ old('estoque_minimo') }}"
+                                                           min="0" step="0.001">
+                                                    <small class="form-text text-muted">Alerta quando atingir</small>
+                                                    @error('estoque_minimo')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label for="estoque_maximo">Estoque Máximo</label>
+                                                    <input type="number" class="form-control @error('estoque_maximo') is-invalid @enderror"
+                                                           id="estoque_maximo" name="estoque_maximo"
+                                                           value="{{ old('estoque_maximo') }}"
+                                                           min="0" step="0.001">
+                                                    <small class="form-text text-muted">Capacidade máxima</small>
+                                                    @error('estoque_maximo')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label for="fornecedor_preferido">Fornecedor Preferido</label>
+                                                    <input type="text" class="form-control @error('fornecedor_preferido') is-invalid @enderror"
+                                                           id="fornecedor_preferido" name="fornecedor_preferido"
+                                                           value="{{ old('fornecedor_preferido') }}"
+                                                           placeholder="Fornecedor preferido">
+                                                    @error('fornecedor_preferido')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label for="dias_para_reposicao">Dias para Reposição</label>
+                                                    <input type="number" class="form-control @error('dias_para_reposicao') is-invalid @enderror"
+                                                           id="dias_para_reposicao" name="dias_para_reposicao"
+                                                           value="{{ old('dias_para_reposicao') }}"
+                                                           min="0" step="1">
+                                                    <small class="form-text text-muted">Prazo de entrega</small>
+                                                    @error('dias_para_reposicao')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label for="prioridade">Prioridade</label>
+                                                    <select class="form-control @error('prioridade') is-invalid @enderror" id="prioridade" name="prioridade">
+                                                        <option value="baixa" {{ old('prioridade') == 'baixa' ? 'selected' : '' }}>Baixa</option>
+                                                        <option value="media" {{ old('prioridade', 'media') == 'media' ? 'selected' : '' }}>Média</option>
+                                                        <option value="alta" {{ old('prioridade') == 'alta' ? 'selected' : '' }}>Alta</option>
+                                                    </select>
+                                                    @error('prioridade')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input @error('alertar_baixo_estoque') is-invalid @enderror"
+                                                       id="alertar_baixo_estoque" name="alertar_baixo_estoque" value="1"
+                                                       {{ old('alertar_baixo_estoque', true) ? 'checked' : '' }}>
+                                                <label class="custom-control-label" for="alertar_baixo_estoque">
+                                                    Alertar quando estoque estiver baixo
+                                                </label>
+                                                <small class="form-text text-muted">Receberá notificações quando estoque atingir o nível mínimo</small>
+                                                @error('alertar_baixo_estoque')
+                                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="form-group">
                                     <label for="observacoes">Observações</label>
                                     <textarea class="form-control @error('observacoes') is-invalid @enderror"
