@@ -86,4 +86,72 @@ class AtividadeObra extends Model
     {
         return $query->where('status', 'em_andamento');
     }
+
+    // Método para processar consumo de materiais ao concluir atividade
+    public function processarConsumoMateriais()
+    {
+        if ($this->status !== 'concluido') {
+            return false;
+        }
+
+        $materiaisVinculados = $this->materiais()
+            ->where('tipo_movimento', 'entrada')
+            ->withTrashed()
+            ->get();
+
+        $materiaisConsumidos = [];
+
+        foreach ($materiaisVinculados as $material) {
+            try {
+                // Buscar o material no estoque (sem filtro de atividade)
+                $materialEstoque = MaterialObra::where('nome_material', $material->nome_material)
+                    ->where('projeto_id', $this->projeto_id)
+                    ->whereNull('atividade_id') // Material em estoque
+                    ->where('tipo_movimento', 'entrada')
+                    ->where('estoque_atual', '>', 0)
+                    ->first();
+
+                if ($materialEstoque) {
+                    // Dar baixa no estoque
+                    $materialEstoque->darBaixaEstoque($material->quantidade);
+                    $materiaisConsumidos[] = [
+                        'material' => $material->nome_material,
+                        'quantidade' => $material->quantidade,
+                        'sucesso' => true
+                    ];
+                }
+            } catch (\Exception $e) {
+                $materiaisConsumidos[] = [
+                    'material' => $material->nome_material,
+                    'quantidade' => $material->quantidade,
+                    'sucesso' => false,
+                    'erro' => $e->getMessage()
+                ];
+            }
+        }
+
+        return $materiaisConsumidos;
+    }
+
+    // Verificar se pode consumir materiais
+    public function podeConsumirMateriais()
+    {
+        $materiaisVinculados = $this->materiais()
+            ->where('tipo_movimento', 'entrada')
+            ->get();
+
+        foreach ($materiaisVinculados as $material) {
+            $materialEstoque = MaterialObra::where('nome_material', $material->nome_material)
+                ->where('projeto_id', $this->projeto_id)
+                ->whereNull('atividade_id')
+                ->where('tipo_movimento', 'entrada')
+                ->first();
+
+            if (!$materialEstoque || $materialEstoque->estoque_atual < $material->quantidade) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

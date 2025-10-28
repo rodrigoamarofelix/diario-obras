@@ -109,6 +109,9 @@ class AtividadeObraController extends Controller
             'responsavel_id' => 'required|exists:pessoas,id',
         ]);
 
+        // Verificar se status mudou para "concluido"
+        $statusAnterior = $atividade->status;
+        
         $atividade->update([
             'projeto_id' => $request->projeto_id,
             'data_atividade' => $request->data_atividade,
@@ -124,6 +127,20 @@ class AtividadeObraController extends Controller
             'solucoes_aplicadas' => $request->solucoes_aplicadas,
             'responsavel_id' => $request->responsavel_id,
         ]);
+
+        // Se atividade foi concluída, processar consumo de materiais
+        if ($request->status === 'concluido' && $statusAnterior !== 'concluido') {
+            $consumo = $atividade->processarConsumoMateriais();
+            
+            $mensagem = 'Atividade atualizada com sucesso!';
+            if (!empty($consumo)) {
+                $sucesso = array_filter($consumo, fn($c) => $c['sucesso'] ?? false);
+                $mensagem .= ' ' . count($sucesso) . ' material(is) consumido(s) automaticamente.';
+            }
+            
+            return redirect()->route('diario-obras.atividades.index')
+                ->with('success', $mensagem);
+        }
 
         return redirect()->route('diario-obras.atividades.index')
             ->with('success', 'Atividade atualizada com sucesso!');

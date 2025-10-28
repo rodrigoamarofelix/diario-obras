@@ -162,4 +162,51 @@ class MaterialObra extends Model
     {
         $this->valor_total = $this->quantidade * $this->valor_unitario;
     }
+
+    // Método para dar baixa automática no estoque
+    public function darBaixaEstoque($quantidade)
+    {
+        if ($this->estoque_atual < $quantidade) {
+            throw new \Exception('Estoque insuficiente! Disponível: ' . $this->estoque_atual);
+        }
+
+        $this->estoque_atual -= $quantidade;
+        $this->save();
+
+        // Registrar movimento de saída
+        MaterialObra::create([
+            'projeto_id' => $this->projeto_id,
+            'atividade_id' => $this->atividade_id,
+            'nome_material' => $this->nome_material,
+            'descricao' => 'Consumo automático da atividade',
+            'unidade_medida' => $this->unidade_medida,
+            'quantidade' => $quantidade,
+            'estoque_atual' => $this->estoque_atual,
+            'estoque_minimo' => $this->estoque_minimo,
+            'estoque_maximo' => $this->estoque_maximo,
+            'alertar_baixo_estoque' => $this->alertar_baixo_estoque,
+            'valor_unitario' => $this->valor_unitario,
+            'valor_total' => $quantidade * ($this->valor_unitario ?? 0),
+            'tipo_movimento' => 'saida',
+            'data_movimento' => now(),
+            'fornecedor' => $this->fornecedor,
+            'fornecedor_preferido' => $this->fornecedor_preferido,
+            'numero_lote' => $this->numero_lote,
+            'data_validade' => $this->data_validade,
+            'custo_medio' => $this->custo_medio,
+            'dias_para_reposicao' => $this->dias_para_reposicao,
+            'prioridade' => $this->prioridade,
+            'observacoes' => "Consumo automático - Atividade: {$this->atividade_id}",
+            'responsavel_id' => auth()->id(),
+            'created_by' => auth()->id(),
+        ]);
+
+        return $this;
+    }
+
+    // Verificar se há estoque disponível
+    public function temEstoqueSuficiente($quantidade)
+    {
+        return $this->estoque_atual >= $quantidade;
+    }
 }
