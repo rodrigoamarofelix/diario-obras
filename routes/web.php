@@ -288,6 +288,7 @@ Route::middleware(['auth'])->group(function () {
             'materiais' => 'material'
         ]);
         Route::get('materiais/projeto/{projeto}', [App\Http\Controllers\MaterialObraController::class, 'porProjeto'])->name('materiais.por-projeto');
+        Route::get('api/materiais/projeto/{projeto}', [App\Http\Controllers\MaterialObraController::class, 'getByProjeto'])->name('api.materiais.por-projeto');
 
         // Fotos de Obra
         Route::resource('fotos', App\Http\Controllers\FotoObraController::class);

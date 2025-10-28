@@ -71,20 +71,26 @@ class AtividadeObraController extends Controller
         // Processar materiais vinculados
         if ($request->has('materiais') && is_array($request->materiais)) {
             foreach ($request->materiais as $materialData) {
-                if (!empty($materialData['nome']) && isset($materialData['quantidade'])) {
-                    MaterialObra::create([
-                        'projeto_id' => $atividade->projeto_id,
-                        'atividade_id' => $atividade->id,
-                        'nome_material' => $materialData['nome'],
-                        'descricao' => "Material para atividade: {$atividade->titulo}",
-                        'unidade_medida' => $materialData['unidade'] ?? 'unidade',
-                        'quantidade' => $materialData['quantidade'],
-                        'tipo_movimento' => 'entrada', // Será convertido em saída ao concluir
-                        'data_movimento' => $atividade->data_atividade,
-                        'observacoes' => 'Material vinculado à atividade',
-                        'responsavel_id' => auth()->id(),
-                        'created_by' => auth()->id(),
-                    ]);
+                if (!empty($materialData['material_id']) && isset($materialData['quantidade'])) {
+                    // Buscar o material original
+                    $materialOriginal = MaterialObra::find($materialData['material_id']);
+                    
+                    if ($materialOriginal) {
+                        MaterialObra::create([
+                            'projeto_id' => $atividade->projeto_id,
+                            'atividade_id' => $atividade->id,
+                            'nome_material' => $materialOriginal->nome_material,
+                            'tipo' => $materialOriginal->tipo,
+                            'descricao' => "Material para atividade: {$atividade->titulo}",
+                            'unidade_medida' => $materialOriginal->unidade_medida,
+                            'quantidade' => $materialData['quantidade'],
+                            'tipo_movimento' => 'entrada', // Será convertido em saída ao concluir
+                            'data_movimento' => $atividade->data_atividade,
+                            'observacoes' => 'Material vinculado à atividade',
+                            'responsavel_id' => auth()->id(),
+                            'created_by' => auth()->id(),
+                        ]);
+                    }
                 }
             }
         }
@@ -162,20 +168,26 @@ class AtividadeObraController extends Controller
 
             // Criar novos materiais vinculados
             foreach ($request->materiais as $materialData) {
-                if (!empty($materialData['nome']) && isset($materialData['quantidade'])) {
-                    MaterialObra::create([
-                        'projeto_id' => $atividade->projeto_id,
-                        'atividade_id' => $atividade->id,
-                        'nome_material' => $materialData['nome'],
-                        'descricao' => "Material para atividade: {$atividade->titulo}",
-                        'unidade_medida' => $materialData['unidade'] ?? 'unidade',
-                        'quantidade' => $materialData['quantidade'],
-                        'tipo_movimento' => 'entrada',
-                        'data_movimento' => $atividade->data_atividade,
-                        'observacoes' => 'Material vinculado à atividade',
-                        'responsavel_id' => auth()->id(),
-                        'created_by' => auth()->id(),
-                    ]);
+                if (!empty($materialData['material_id']) && isset($materialData['quantidade'])) {
+                    // Buscar o material original
+                    $materialOriginal = MaterialObra::find($materialData['material_id']);
+                    
+                    if ($materialOriginal) {
+                        MaterialObra::create([
+                            'projeto_id' => $atividade->projeto_id,
+                            'atividade_id' => $atividade->id,
+                            'nome_material' => $materialOriginal->nome_material,
+                            'tipo' => $materialOriginal->tipo,
+                            'descricao' => "Material para atividade: {$atividade->titulo}",
+                            'unidade_medida' => $materialOriginal->unidade_medida,
+                            'quantidade' => $materialData['quantidade'],
+                            'tipo_movimento' => 'entrada',
+                            'data_movimento' => $atividade->data_atividade,
+                            'observacoes' => 'Material vinculado à atividade',
+                            'responsavel_id' => auth()->id(),
+                            'created_by' => auth()->id(),
+                        ]);
+                    }
                 }
             }
         }

@@ -200,4 +200,18 @@ class MaterialObraController extends Controller
 
         return view('diario-obras.materiais.por-projeto', compact('materiais', 'projeto'));
     }
+
+    /**
+     * API: Buscar materiais por projeto para select
+     */
+    public function getByProjeto(Projeto $projeto)
+    {
+        $materiais = MaterialObra::where('projeto_id', $projeto->id)
+            ->whereNull('atividade_id') // Apenas materiais em estoque (não vinculados a atividade)
+            ->where('tipo_movimento', 'entrada')
+            ->where('estoque_atual', '>', 0)
+            ->get(['id', 'nome_material', 'tipo', 'unidade_medida', 'estoque_atual']);
+
+        return response()->json($materiais);
+    }
 }

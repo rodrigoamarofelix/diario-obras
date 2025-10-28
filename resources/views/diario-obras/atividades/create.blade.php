@@ -181,21 +181,28 @@
                                             <i class="fas fa-boxes"></i>
                                             Materiais que serão utilizados nesta atividade
                                         </h5>
-                                        <small class="form-text text-muted">Será consumido automaticamente do estoque ao concluir a atividade</small>
+                                        <small class="form-text text-muted">Selecione materiais já cadastrados. Será consumido automaticamente do estoque ao concluir a atividade.</small>
                                     </div>
                                     <div class="card-body">
                                         <div id="materiais-container">
                                             <div class="row mb-2 material-item">
                                                 <div class="col-md-6">
-                                                    <input type="text" class="form-control" name="materiais[0][nome]" placeholder="Nome do material (ex: Cimento)">
-                                                </div>
-                                                <div class="col-md-3">
-                                                    <input type="number" class="form-control" name="materiais[0][quantidade]" placeholder="Quantidade" min="0" step="0.001">
+                                                    <label class="form-label small">Material</label>
+                                                    <select class="form-control material-select" name="materiais[0][material_id]" onchange="carregarDadosMaterial(0)">
+                                                        <option value="">Selecione um material</option>
+                                                        <!-- Será preenchido via JavaScript com materiais do projeto -->
+                                                    </select>
                                                 </div>
                                                 <div class="col-md-2">
-                                                    <input type="text" class="form-control" name="materiais[0][unidade]" placeholder="Unidade (ex: sacas)">
+                                                    <label class="form-label small">Quantidade</label>
+                                                    <input type="number" class="form-control" name="materiais[0][quantidade]" placeholder="Qtd" min="0" step="0.001" required>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label small">Unidade</label>
+                                                    <input type="text" class="form-control unidade-field" name="materiais[0][unidade]" placeholder="Unidade" readonly>
                                                 </div>
                                                 <div class="col-md-1">
+                                                    <label class="form-label small">&nbsp;</label>
                                                     <button type="button" class="btn btn-danger btn-block remover-material" disabled>
                                                         <i class="fas fa-trash"></i>
                                                     </button>
@@ -260,6 +267,51 @@
 @push('scripts')
 <script>
     let materialIndex = 1;
+    let materiaisDisponiveis = [];
+
+    // Buscar materiais do projeto ao selecionar projeto
+    document.getElementById('projeto_id').addEventListener('change', function() {
+        const projetoId = this.value;
+        if (projetoId) {
+            buscarMateriaisProjeto(projetoId);
+        }
+    });
+
+    // Buscar materiais do projeto
+    function buscarMateriaisProjeto(projetoId) {
+        fetch(`/diario-obras/api/materiais/projeto/${projetoId}`)
+            .then(response => response.json())
+            .then(data => {
+                materiaisDisponiveis = data;
+                atualizarSelectsMateriais();
+            });
+    }
+
+    // Atualizar todos os selects com materiais do projeto
+    function atualizarSelectsMateriais() {
+        document.querySelectorAll('.material-select').forEach((select, index) => {
+            if (select.options.length === 1) { // Só tem a option "Selecione"
+                materiaisDisponiveis.forEach(material => {
+                    const option = document.createElement('option');
+                    option.value = material.id;
+                    option.textContent = `${material.nome_material} (${material.estoque_atual} ${material.unidade_medida})`;
+                    option.dataset.unidade = material.unidade_medida;
+                    select.appendChild(option);
+                });
+            }
+        });
+    }
+
+    // Carregar dados do material selecionado
+    function carregarDadosMaterial(index) {
+        const select = document.querySelector(`select[name="materiais[${index}][material_id]"]`);
+        const materialSelecionado = materiaisDisponiveis.find(m => m.id == select.value);
+        
+        if (materialSelecionado) {
+            const unidadeField = document.querySelector(`input[name="materiais[${index}][unidade]"]`);
+            unidadeField.value = materialSelecionado.unidade_medida;
+        }
+    }
 
     document.getElementById('adicionar-material').addEventListener('click', function() {
         const container = document.getElementById('materiais-container');
@@ -267,31 +319,46 @@
         novaLinha.className = 'row mb-2 material-item';
         novaLinha.innerHTML = `
             <div class="col-md-6">
-                <input type="text" class="form-control" name="materiais[${materialIndex}][nome]" placeholder="Nome do material">
-            </div>
-            <div class="col-md-3">
-                <input type="number" class="form-control" name="materiais[${materialIndex}][quantidade]" placeholder="Quantidade" min="0" step="0.001">
+                <label class="form-label small">Material</label>
+                <select class="form-control material-select" name="materiais[${materialIndex}][material_id]" onchange="carregarDadosMaterial(${materialIndex})">
+                    <option value="">Selecione um material</option>
+                </select>
             </div>
             <div class="col-md-2">
-                <input type="text" class="form-control" name="materiais[${materialIndex}][unidade]" placeholder="Unidade">
+                <label class="form-label small">Quantidade</label>
+                <input type="number" class="form-control" name="materiais[${materialIndex}][quantidade]" placeholder="Qtd" min="0" step="0.001" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Unidade</label>
+                <input type="text" class="form-control unidade-field" name="materiais[${materialIndex}][unidade]" placeholder="Unidade" readonly>
             </div>
             <div class="col-md-1">
+                <label class="form-label small">&nbsp;</label>
                 <button type="button" class="btn btn-danger btn-block remover-material">
                     <i class="fas fa-trash"></i>
                 </button>
             </div>
         `;
         container.appendChild(novaLinha);
+        
+        // Preencher select com materiais disponíveis
+        const novoSelect = novaLinha.querySelector('.material-select');
+        materiaisDisponiveis.forEach(material => {
+            const option = document.createElement('option');
+            option.value = material.id;
+            option.textContent = `${material.nome_material} (${material.estoque_atual} ${material.unidade_medida})`;
+            option.dataset.unidade = material.unidade_medida;
+            novoSelect.appendChild(option);
+        });
+        
         materialIndex++;
-
-        // Atualizar botões remover
         atualizarBotoesRemover();
     });
 
     function atualizarBotoesRemover() {
         const botoes = document.querySelectorAll('.remover-material');
         const itens = document.querySelectorAll('.material-item');
-
+        
         botoes.forEach((botao, index) => {
             if (itens.length > 1) {
                 botao.disabled = false;
