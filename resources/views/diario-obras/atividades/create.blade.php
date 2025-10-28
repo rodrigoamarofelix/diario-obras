@@ -306,7 +306,7 @@
     function carregarDadosMaterial(index) {
         const select = document.querySelector(`select[name="materiais[${index}][material_id]"]`);
         const materialSelecionado = materiaisDisponiveis.find(m => m.id == select.value);
-        
+
         if (materialSelecionado) {
             const unidadeField = document.querySelector(`input[name="materiais[${index}][unidade]"]`);
             unidadeField.value = materialSelecionado.unidade_medida;
@@ -340,7 +340,7 @@
             </div>
         `;
         container.appendChild(novaLinha);
-        
+
         // Preencher select com materiais disponíveis
         const novoSelect = novaLinha.querySelector('.material-select');
         materiaisDisponiveis.forEach(material => {
@@ -350,7 +350,7 @@
             option.dataset.unidade = material.unidade_medida;
             novoSelect.appendChild(option);
         });
-        
+
         materialIndex++;
         atualizarBotoesRemover();
     });
@@ -358,7 +358,7 @@
     function atualizarBotoesRemover() {
         const botoes = document.querySelectorAll('.remover-material');
         const itens = document.querySelectorAll('.material-item');
-        
+
         botoes.forEach((botao, index) => {
             if (itens.length > 1) {
                 botao.disabled = false;

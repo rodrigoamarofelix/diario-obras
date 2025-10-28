@@ -74,7 +74,7 @@ class AtividadeObraController extends Controller
                 if (!empty($materialData['material_id']) && isset($materialData['quantidade'])) {
                     // Buscar o material original
                     $materialOriginal = MaterialObra::find($materialData['material_id']);
-                    
+
                     if ($materialOriginal) {
                         MaterialObra::create([
                             'projeto_id' => $atividade->projeto_id,
@@ -171,7 +171,7 @@ class AtividadeObraController extends Controller
                 if (!empty($materialData['material_id']) && isset($materialData['quantidade'])) {
                     // Buscar o material original
                     $materialOriginal = MaterialObra::find($materialData['material_id']);
-                    
+
                     if ($materialOriginal) {
                         MaterialObra::create([
                             'projeto_id' => $atividade->projeto_id,
