@@ -230,6 +230,34 @@ class DiarioObrasController extends Controller
     private function getDashboardStats()
     {
         try {
+            // Métricas de Produtividade
+            $horasMes = EquipeObra::whereMonth('data_trabalho', now()->month)
+                ->whereYear('data_trabalho', now()->year)
+                ->sum('horas_trabalhadas') ?? 0;
+
+            $atividadesMes = AtividadeObra::whereMonth('data_atividade', now()->month)
+                ->whereYear('data_atividade', now()->year)
+                ->get();
+
+            $taxaConclusao = $atividadesMes->count() > 0
+                ? ($atividadesMes->where('status', 'concluido')->count() / $atividadesMes->count()) * 100
+                : 0;
+
+            // Métricas de Custos
+            $custosMensais = MaterialObra::whereMonth('data_movimento', now()->month)
+                ->whereYear('data_movimento', now()->year)
+                ->get();
+
+            $custosEntrada = $custosMensais->where('tipo_movimento', 'entrada')->sum('valor_total') ?? 0;
+            $custosSaida = $custosMensais->where('tipo_movimento', 'saida')->sum('valor_total') ?? 0;
+
+            // Métricas de Estoque
+            $materiais = MaterialObra::where('alertar_baixo_estoque', true)->get();
+            $alertasEstoque = [
+                'critico' => $materiais->filter(fn($m) => $m->status_estoque === 'critico')->count(),
+                'baixo' => $materiais->filter(fn($m) => $m->status_estoque === 'baixo')->count(),
+            ];
+
             return [
                 // Estatísticas originais
                 'projetos_ativos' => Projeto::count(),
@@ -241,10 +269,7 @@ class DiarioObrasController extends Controller
                 'materiais_recebidos_hoje' => MaterialObra::whereDate('data_movimento', today())
                     ->where('tipo_movimento', 'entrada')->count(),
                 'valor_total_projetos' => Projeto::sum('valor_total') ?? 0,
-                'valor_materiais_mes' => MaterialObra::whereMonth('data_movimento', now()->month)
-                    ->whereYear('data_movimento', now()->year)
-                    ->where('tipo_movimento', 'entrada')
-                    ->sum('valor_total') ?? 0,
+                'valor_materiais_mes' => $custosEntrada,
 
                 // Novas estatísticas baseadas nas imagens
                 'relatorios_total' => AtividadeObra::count(),
@@ -261,12 +286,31 @@ class DiarioObrasController extends Controller
                     ->whereBetween('data_atividade', [now()->startOfWeek(), now()->endOfWeek()])
                     ->count(),
                 'fotos_total' => FotoObra::count(),
-                'fotos_hoje' => FotoObra::whereDate('data_foto', today())->count(),
-                'videos_total' => FotoObra::where('tipo_arquivo', 'video')->count(),
-                'videos_mes' => FotoObra::where('tipo_arquivo', 'video')
-                    ->whereMonth('data_foto', now()->month)
-                    ->whereYear('data_foto', now()->year)
-                    ->count(),
+                'fotos_hoje' => FotoObra::whereDate('data_captura', today())->count(),
+                'videos_total' => 0,
+                'videos_mes' => 0,
+
+                // Métricas de Produtividade Avançadas
+                'horas_trabalhadas_mes' => $horasMes,
+                'atividades_concluidas_mes' => $atividadesMes->where('status', 'concluido')->count(),
+                'taxa_conclusao_mes' => round($taxaConclusao, 2),
+                'produtividade_media' => $horasMes > 0 ? round($atividadesMes->count() / ($horasMes / 8), 2) : 0,
+
+                // Métricas de Custos
+                'custos_entrada_mes' => $custosEntrada,
+                'custos_saida_mes' => $custosSaida,
+                'custos_saldo_mes' => $custosEntrada - $custosSaida,
+
+                // Métricas de Estoque
+                'estoque_critico' => $alertasEstoque['critico'],
+                'estoque_baixo' => $alertasEstoque['baixo'],
+                'estoque_total' => $materiais->count(),
+
+                // Métricas por Equipe
+                'funcionarios_total_mes' => EquipeObra::whereMonth('data_trabalho', now()->month)
+                    ->whereYear('data_trabalho', now()->year)
+                    ->distinct('pessoa_id')
+                    ->count('pessoa_id'),
             ];
         } catch (\Exception $e) {
             return [
@@ -289,6 +333,17 @@ class DiarioObrasController extends Controller
                 'fotos_hoje' => 0,
                 'videos_total' => 0,
                 'videos_mes' => 0,
+                'horas_trabalhadas_mes' => 0,
+                'atividades_concluidas_mes' => 0,
+                'taxa_conclusao_mes' => 0,
+                'produtividade_media' => 0,
+                'custos_entrada_mes' => 0,
+                'custos_saida_mes' => 0,
+                'custos_saldo_mes' => 0,
+                'estoque_critico' => 0,
+                'estoque_baixo' => 0,
+                'estoque_total' => 0,
+                'funcionarios_total_mes' => 0,
             ];
         }
     }
