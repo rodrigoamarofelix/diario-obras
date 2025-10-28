@@ -297,11 +297,17 @@
             .then(response => response.json())
             .then(data => {
                 todosMateriais = data;
+                console.log('📦 Materiais carregados:', todosMateriais.length);
+                
                 // Se já tiver um tipo selecionado, filtrar
                 const tipoSelecionado = document.getElementById('tipo').value;
-                if (tipoSelecionado) {
+                console.log('🏷️ Tipo selecionado:', tipoSelecionado);
+                
+                if (tipoSelecionado && todosMateriais.length > 0) {
+                    console.log('✅ Filtrando por tipo:', tipoSelecionado);
                     filtrarMateriaisPorTipo(tipoSelecionado);
                 } else {
+                    console.log('📋 Mostrando todos os materiais');
                     materiaisDisponiveis = todosMateriais;
                     atualizarSelectsMateriais();
                 }
