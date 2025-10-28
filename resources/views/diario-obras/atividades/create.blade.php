@@ -174,6 +174,40 @@
                                     @enderror
                                 </div>
 
+                                <!-- Seção de Materiais -->
+                                <div class="card card-info mt-3">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">
+                                            <i class="fas fa-boxes"></i>
+                                            Materiais que serão utilizados nesta atividade
+                                        </h5>
+                                        <small class="form-text text-muted">Será consumido automaticamente do estoque ao concluir a atividade</small>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="materiais-container">
+                                            <div class="row mb-2 material-item">
+                                                <div class="col-md-6">
+                                                    <input type="text" class="form-control" name="materiais[0][nome]" placeholder="Nome do material (ex: Cimento)">
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <input type="number" class="form-control" name="materiais[0][quantidade]" placeholder="Quantidade" min="0" step="0.001">
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <input type="text" class="form-control" name="materiais[0][unidade]" placeholder="Unidade (ex: sacas)">
+                                                </div>
+                                                <div class="col-md-1">
+                                                    <button type="button" class="btn btn-danger btn-block remover-material" disabled>
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-success" id="adicionar-material">
+                                            <i class="fas fa-plus"></i> Adicionar Material
+                                        </button>
+                                    </div>
+                                </div>
+
                                 <div class="form-group">
                                     <label for="observacoes">Observações</label>
                                     <textarea class="form-control @error('observacoes') is-invalid @enderror"
@@ -222,5 +256,57 @@
         </div>
     </section>
 </div>
+
+@push('scripts')
+<script>
+    let materialIndex = 1;
+
+    document.getElementById('adicionar-material').addEventListener('click', function() {
+        const container = document.getElementById('materiais-container');
+        const novaLinha = document.createElement('div');
+        novaLinha.className = 'row mb-2 material-item';
+        novaLinha.innerHTML = `
+            <div class="col-md-6">
+                <input type="text" class="form-control" name="materiais[${materialIndex}][nome]" placeholder="Nome do material">
+            </div>
+            <div class="col-md-3">
+                <input type="number" class="form-control" name="materiais[${materialIndex}][quantidade]" placeholder="Quantidade" min="0" step="0.001">
+            </div>
+            <div class="col-md-2">
+                <input type="text" class="form-control" name="materiais[${materialIndex}][unidade]" placeholder="Unidade">
+            </div>
+            <div class="col-md-1">
+                <button type="button" class="btn btn-danger btn-block remover-material">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        `;
+        container.appendChild(novaLinha);
+        materialIndex++;
+
+        // Atualizar botões remover
+        atualizarBotoesRemover();
+    });
+
+    function atualizarBotoesRemover() {
+        const botoes = document.querySelectorAll('.remover-material');
+        const itens = document.querySelectorAll('.material-item');
+        
+        botoes.forEach((botao, index) => {
+            if (itens.length > 1) {
+                botao.disabled = false;
+                botao.onclick = function() {
+                    this.closest('.material-item').remove();
+                    atualizarBotoesRemover();
+                };
+            } else {
+                botao.disabled = true;
+            }
+        });
+    }
+
+    atualizarBotoesRemover();
+</script>
+@endpush
 @endsection
 
