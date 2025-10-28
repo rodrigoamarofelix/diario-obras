@@ -52,6 +52,14 @@ class MaterialObraController extends Controller
             'fornecedor' => 'nullable|string|max:255',
             'nota_fiscal' => 'nullable|string|max:255',
             'responsavel_id' => 'required|exists:users,id',
+            // Campos de estoque
+            'estoque_atual' => 'nullable|numeric|min:0',
+            'estoque_minimo' => 'nullable|numeric|min:0',
+            'estoque_maximo' => 'nullable|numeric|min:0',
+            'fornecedor_preferido' => 'nullable|string|max:255',
+            'dias_para_reposicao' => 'nullable|integer|min:0',
+            'prioridade' => 'nullable|in:baixa,media,alta',
+            'alertar_baixo_estoque' => 'nullable|boolean',
         ]);
 
         $valorTotal = $request->quantidade * ($request->valor_unitario ?? 0);
@@ -63,12 +71,19 @@ class MaterialObraController extends Controller
             'descricao' => $request->descricao,
             'unidade_medida' => $request->unidade_medida,
             'quantidade' => $request->quantidade,
+            'estoque_atual' => $request->estoque_atual ?? 0,
+            'estoque_minimo' => $request->estoque_minimo ?? 0,
+            'estoque_maximo' => $request->estoque_maximo ?? 0,
+            'alertar_baixo_estoque' => $request->has('alertar_baixo_estoque'),
             'valor_unitario' => $request->valor_unitario,
             'valor_total' => $valorTotal,
             'tipo_movimento' => $request->tipo_movimento,
             'data_movimento' => $request->data_movimento,
             'fornecedor' => $request->fornecedor,
+            'fornecedor_preferido' => $request->fornecedor_preferido,
             'nota_fiscal' => $request->nota_fiscal,
+            'dias_para_reposicao' => $request->dias_para_reposicao,
+            'prioridade' => $request->prioridade ?? 'media',
             'observacoes' => $request->observacoes,
             'responsavel_id' => $request->responsavel_id,
             'created_by' => auth()->id(),
@@ -118,6 +133,14 @@ class MaterialObraController extends Controller
             'fornecedor' => 'nullable|string|max:255',
             'nota_fiscal' => 'nullable|string|max:255',
             'responsavel_id' => 'required|exists:users,id',
+            // Campos de estoque
+            'estoque_atual' => 'nullable|numeric|min:0',
+            'estoque_minimo' => 'nullable|numeric|min:0',
+            'estoque_maximo' => 'nullable|numeric|min:0',
+            'fornecedor_preferido' => 'nullable|string|max:255',
+            'dias_para_reposicao' => 'nullable|integer|min:0',
+            'prioridade' => 'nullable|in:baixa,media,alta',
+            'alertar_baixo_estoque' => 'nullable|boolean',
         ]);
 
         $valorTotal = $request->quantidade * ($request->valor_unitario ?? 0);
@@ -129,12 +152,19 @@ class MaterialObraController extends Controller
             'descricao' => $request->descricao,
             'unidade_medida' => $request->unidade_medida,
             'quantidade' => $request->quantidade,
+            'estoque_atual' => $request->estoque_atual ?? $material->estoque_atual,
+            'estoque_minimo' => $request->estoque_minimo ?? $material->estoque_minimo,
+            'estoque_maximo' => $request->estoque_maximo ?? $material->estoque_maximo,
+            'alertar_baixo_estoque' => $request->has('alertar_baixo_estoque'),
             'valor_unitario' => $request->valor_unitario,
             'valor_total' => $valorTotal,
             'tipo_movimento' => $request->tipo_movimento,
             'data_movimento' => $request->data_movimento,
             'fornecedor' => $request->fornecedor,
+            'fornecedor_preferido' => $request->fornecedor_preferido,
             'nota_fiscal' => $request->nota_fiscal,
+            'dias_para_reposicao' => $request->dias_para_reposicao,
+            'prioridade' => $request->prioridade ?? $material->prioridade ?? 'media',
             'observacoes' => $request->observacoes,
             'responsavel_id' => $request->responsavel_id,
         ]);
@@ -144,14 +174,15 @@ class MaterialObraController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage (Soft Delete).
      */
     public function destroy(MaterialObra $material)
     {
+        // Soft delete - não remove fisicamente, apenas marca como deletado
         $material->delete();
 
         return redirect()->route('diario-obras.materiais.index')
-            ->with('success', 'Material excluído com sucesso!');
+            ->with('success', 'Material excluído com sucesso! (Pode ser restaurado)');
     }
 
     /**
