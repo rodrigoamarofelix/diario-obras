@@ -12,7 +12,12 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // $schedule->command('inspire')->hourly();
+        // Agendar comando de atualização de clima
+        // A verificação de configuração será feita dentro do comando para evitar
+        // acessar o banco durante o bootstrap do schedule
+        $schedule->command('clima:atualizar-previsoes')
+            ->hourly() // Executar a cada hora, o comando verifica se deve processar
+            ->withoutOverlapping();
     }
 
     /**

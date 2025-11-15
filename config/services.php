@@ -40,4 +40,13 @@ return [
         'base_url' => env('RECEITA_FEDERAL_BASE_URL', 'https://api.cbc.gov.br/v1/cpf/'),
     ],
 
+    'openweathermap' => [
+        'key' => env('OPENWEATHERMAP_API_KEY'),
+        'base_url' => env('OPENWEATHERMAP_BASE_URL', 'https://api.openweathermap.org/data/2.5'),
+    ],
+
+    'clima' => [
+        'fonte' => env('CLIMA_API_FONTE', 'openmeteo'), // openmeteo ou openweathermap
+    ],
+
 ];

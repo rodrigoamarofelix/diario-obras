@@ -71,6 +71,11 @@ class Projeto extends Model
         return $this->hasMany(FotoObra::class);
     }
 
+    public function dadosClimaticos(): HasMany
+    {
+        return $this->hasMany(Clima::class);
+    }
+
     public function empresas()
     {
         return $this->belongsToMany(Empresa::class, 'projeto_empresa')

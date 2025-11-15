@@ -173,6 +173,31 @@
                 </div>
             </div>
 
+            <!-- Widget de Clima -->
+            <div class="row mb-3" id="widget-clima-container">
+                <div class="col-12">
+                    <div class="card card-info card-outline">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-cloud-sun"></i>
+                                <span id="widget-clima-titulo">Clima - Obtendo localização...</span>
+                            </h3>
+                            <div class="card-tools">
+                                <a href="{{ route('diario-obras.clima.index') }}" class="btn btn-sm btn-light" id="widget-clima-link">
+                                    <i class="fas fa-external-link-alt"></i> Ver Previsão Completa
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body" id="widget-clima-body">
+                            <div class="text-center py-3">
+                                <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                                <p class="mt-2 text-muted">Obtendo sua localização...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Gráficos e Métricas -->
             <div class="row">
                 <!-- Gráfico de Projetos por Status -->
@@ -580,6 +605,95 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
-});
+    });
+
+    // Carregar widget de clima usando GPS do usuário
+    function carregarWidgetClima() {
+        if (!navigator.geolocation) {
+            $('#widget-clima-body').html('<div class="alert alert-info"><i class="fas fa-info-circle"></i> Geolocalização não suportada. <a href="{{ route("diario-obras.clima.index") }}">Ver previsão completa</a></div>');
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+
+                $.ajax({
+                    url: '{{ route("diario-obras.clima.buscar-previsao") }}',
+                    method: 'GET',
+                    data: {
+                        lat: lat,
+                        lon: lon,
+                        dias: 3
+                    },
+                    timeout: 15000,
+                    success: function(response) {
+                        if (response.success && response.previsoes && response.previsoes.length > 0) {
+                            exibirWidgetClima(response.previsoes, response.localizacao);
+                        } else {
+                            $('#widget-clima-body').html('<div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> Não foi possível carregar a previsão. <a href="{{ route("diario-obras.clima.index") }}">Ver previsão completa</a></div>');
+                        }
+                    },
+                    error: function() {
+                        $('#widget-clima-body').html('<div class="alert alert-danger"><i class="fas fa-ban"></i> Erro ao buscar previsão. <a href="{{ route("diario-obras.clima.index") }}">Ver previsão completa</a></div>');
+                    }
+                });
+            },
+            function(error) {
+                $('#widget-clima-body').html('<div class="alert alert-info"><i class="fas fa-info-circle"></i> Permissão de localização negada. <a href="{{ route("diario-obras.clima.index") }}">Ver previsão completa</a></div>');
+                $('#widget-clima-titulo').text('Clima');
+            }
+        );
+    }
+
+    function exibirWidgetClima(previsoes, localizacao) {
+        $('#widget-clima-titulo').html(`Clima - <small class="text-muted">${localizacao || 'Sua localização'}</small>`);
+
+        let html = '<div class="row">';
+
+        previsoes.forEach(function(previsao) {
+            const dataObj = new Date(previsao.data.split('/').reverse().join('-'));
+            const diaSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][dataObj.getDay()];
+            const corCard = previsao.tem_chuva ? 'danger' : (previsao.temperatura_max > 35 ? 'warning' : 'info');
+            const corBadge = previsao.condicao_para_atividade === 'boa' ? 'success' :
+                            (previsao.condicao_para_atividade === 'moderada' ? 'warning' : 'danger');
+
+            html += `
+                <div class="col-md-4">
+                    <div class="card card-${corCard} card-outline mb-0">
+                        <div class="card-body text-center">
+                            <div class="mb-2">
+                                <span style="font-size: 32px;">${previsao.icone || '🌤️'}</span>
+                            </div>
+                            <h5 class="mb-1">
+                                <strong>${previsao.data}</strong>
+                                <small class="text-muted">${diaSemana}</small>
+                            </h5>
+                            <h3 class="mb-1">
+                                ${previsao.temperatura_max ? Math.round(previsao.temperatura_max) + '°C' : '--'}
+                            </h3>
+                            <small class="text-muted d-block mb-2">
+                                ${previsao.temperatura_min ? 'Mín: ' + Math.round(previsao.temperatura_min) + '°C' : ''}
+                            </small>
+                            <p class="mb-1"><strong>${previsao.condicao || 'N/A'}</strong></p>
+                            ${previsao.precipitacao > 0 ? `<p class="mb-1"><i class="fas fa-tint text-primary"></i> <strong>${parseFloat(previsao.precipitacao).toFixed(1)}mm</strong></p>` : ''}
+                            <span class="badge badge-${corBadge}">
+                                ${previsao.condicao_para_atividade ? previsao.condicao_para_atividade.charAt(0).toUpperCase() + previsao.condicao_para_atividade.slice(1) : 'N/A'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        html += '</div>';
+        $('#widget-clima-body').html(html);
+    }
+
+    // Carregar widget ao carregar a página
+    $(document).ready(function() {
+        carregarWidgetClima();
+    });
 </script>
 @endpush

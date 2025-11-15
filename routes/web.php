@@ -321,6 +321,18 @@ Route::middleware(['auth'])->group(function () {
 
         // Configurações
         Route::get('configuracoes', [App\Http\Controllers\DiarioObrasController::class, 'configuracoes'])->name('configuracoes');
+        Route::post('configuracoes/clima', [App\Http\Controllers\DiarioObrasController::class, 'salvarConfiguracaoClima'])->name('configuracoes.clima.salvar');
+
+        // Integração com Clima
+        Route::prefix('clima')->name('clima.')->group(function () {
+            Route::get('testar-alertas', [\App\Http\Controllers\ClimaController::class, 'testarAlertas'])->name('testar-alertas');
+            Route::get('/', [App\Http\Controllers\ClimaController::class, 'index'])->name('index');
+            Route::get('atualizar', [App\Http\Controllers\ClimaController::class, 'atualizarPrevisao'])->name('atualizar');
+            Route::get('buscar-previsao', [App\Http\Controllers\ClimaController::class, 'buscarPrevisao'])->name('buscar-previsao');
+            Route::get('analise-impacto', [App\Http\Controllers\ClimaController::class, 'analiseImpacto'])->name('analise-impacto');
+            Route::get('sugestoes-atividades', [App\Http\Controllers\ClimaController::class, 'sugestoesAtividades'])->name('sugestoes-atividades');
+            Route::get('verificar-alertas', [App\Http\Controllers\ClimaController::class, 'verificarAlertas'])->name('verificar-alertas');
+        });
     });
 
     // ===== FUNÇÕES =====

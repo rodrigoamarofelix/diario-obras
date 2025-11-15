@@ -101,15 +101,16 @@ class AlertaEstoqueService
         Notificacao::updateOrCreate(
             [
                 'tipo' => 'estoque_critico',
-                'referencia_tipo' => get_class($material),
-                'referencia_id' => $material->id,
-                'read' => false,
+                'modelo' => get_class($material),
+                'modelo_id' => $material->id,
+                'lida' => false,
             ],
             [
                 'user_id' => $material->responsavel_id ?? Auth::id(),
                 'titulo' => 'Estoque Crítico!',
                 'mensagem' => "Material '{$material->nome_material}' em estoque crítico no projeto {$material->projeto->nome}",
-                'nivel' => 'urgente',
+                'cor' => 'danger',
+                'icone' => 'fas fa-exclamation-triangle',
             ]
         );
     }
@@ -122,15 +123,16 @@ class AlertaEstoqueService
         Notificacao::updateOrCreate(
             [
                 'tipo' => 'estoque_baixo',
-                'referencia_tipo' => get_class($material),
-                'referencia_id' => $material->id,
-                'read' => false,
+                'modelo' => get_class($material),
+                'modelo_id' => $material->id,
+                'lida' => false,
             ],
             [
                 'user_id' => $material->responsavel_id ?? Auth::id(),
                 'titulo' => 'Estoque Baixo',
                 'mensagem' => "Material '{$material->nome_material}' com estoque baixo no projeto {$material->projeto->nome}",
-                'nivel' => 'warning',
+                'cor' => 'warning',
+                'icone' => 'fas fa-exclamation-circle',
             ]
         );
     }

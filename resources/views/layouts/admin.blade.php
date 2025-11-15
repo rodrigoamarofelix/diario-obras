@@ -454,6 +454,12 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
+                                    <a href="/diario-obras/clima" class="nav-link {{ request()->routeIs('diario-obras.clima.*') ? 'active' : '' }}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>🌤️ Clima</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
                                     <a href="{{ route('diario-obras.relatorios') }}" class="nav-link {{ request()->routeIs('diario-obras.relatorios*') ? 'active' : '' }}">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>Relatórios</p>

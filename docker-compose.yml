@@ -121,6 +121,8 @@ services:
   postgresql:
     image: postgres:15-alpine
     container_name: laravel_postgresql
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_DB: diarioobras_pg
       POSTGRES_USER: laravel_user

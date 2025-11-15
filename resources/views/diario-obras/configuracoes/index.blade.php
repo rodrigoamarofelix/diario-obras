@@ -27,6 +27,116 @@
     <!-- Main content -->
     <section class="content">
         <div class="container-fluid">
+            @if(session('success'))
+            <div class="alert alert-success alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                <i class="icon fas fa-check"></i> {{ session('success') }}
+            </div>
+            @endif
+
+            @if(session('error'))
+            <div class="alert alert-danger alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                <i class="icon fas fa-ban"></i> {{ session('error') }}
+            </div>
+            @endif
+
+            <!-- Configurações de Clima -->
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-cloud-sun text-white"></i>
+                                Atualização Automática de Previsões do Tempo
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <form action="{{ route('diario-obras.configuracoes.clima.salvar') }}" method="POST">
+                                @csrf
+
+                                <div class="form-group">
+                                    <label>Frequência de Atualização:</label>
+                                    <select name="tipo_atualizacao" id="tipo_atualizacao" class="form-control" required>
+                                        <option value="a_cada_6h" {{ ($configClima->tipo_atualizacao ?? 'a_cada_6h') === 'a_cada_6h' ? 'selected' : '' }}>
+                                            A cada X horas
+                                        </option>
+                                        <option value="manha_tarde" {{ ($configClima->tipo_atualizacao ?? '') === 'manha_tarde' ? 'selected' : '' }}>
+                                            De manhã e à tarde
+                                        </option>
+                                        <option value="uma_vez_dia" {{ ($configClima->tipo_atualizacao ?? '') === 'uma_vez_dia' ? 'selected' : '' }}>
+                                            Uma vez por dia
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- Opções para "A cada X horas" -->
+                                <div id="opcoes_a_cada_6h" class="opcoes-tipo" style="display: {{ ($configClima->tipo_atualizacao ?? 'a_cada_6h') === 'a_cada_6h' ? 'block' : 'none' }};">
+                                    <div class="form-group">
+                                        <label>Intervalo (em horas):</label>
+                                        <input type="number" name="intervalo_horas" class="form-control"
+                                               value="{{ $configClima->intervalo_horas ?? 6 }}"
+                                               min="1" max="24" required>
+                                        <small class="form-text text-muted">Exemplo: 6 = a cada 6 horas</small>
+                                    </div>
+                                </div>
+
+                                <!-- Opções para "Manhã e tarde" -->
+                                <div id="opcoes_manha_tarde" class="opcoes-tipo" style="display: {{ ($configClima->tipo_atualizacao ?? '') === 'manha_tarde' ? 'block' : 'none' }};">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Hora da Manhã:</label>
+                                                <input type="time" name="hora_manha" class="form-control"
+                                                       value="{{ $configClima->hora_manha ?? '08:00' }}" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Hora da Tarde:</label>
+                                                <input type="time" name="hora_tarde" class="form-control"
+                                                       value="{{ $configClima->hora_tarde ?? '14:00' }}" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Opções para "Uma vez por dia" -->
+                                <div id="opcoes_uma_vez_dia" class="opcoes-tipo" style="display: {{ ($configClima->tipo_atualizacao ?? '') === 'uma_vez_dia' ? 'block' : 'none' }};">
+                                    <div class="form-group">
+                                        <label>Hora da Atualização:</label>
+                                        <input type="time" name="hora_manha" class="form-control"
+                                               value="{{ $configClima->hora_manha ?? '06:00' }}" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="form-check">
+                                        <input type="checkbox" name="ativo" class="form-check-input" id="ativo"
+                                               {{ ($configClima->ativo ?? true) ? 'checked' : '' }}>
+                                        <label class="form-check-label" for="ativo">
+                                            Ativar atualização automática
+                                        </label>
+                                    </div>
+                                </div>
+
+                                @if(isset($configClima->ultima_execucao))
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i>
+                                    <strong>Última execução:</strong>
+                                    {{ \Carbon\Carbon::parse($configClima->ultima_execucao)->format('d/m/Y H:i:s') }}
+                                </div>
+                                @endif
+
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Salvar Configuração
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Configurações Gerais -->
             <div class="row">
                 <div class="col-md-6">
@@ -452,6 +562,34 @@
 
 @push('scripts')
 <script>
+$(document).ready(function() {
+    // Mostrar/ocultar opções baseado no tipo selecionado
+    $('#tipo_atualizacao').on('change', function() {
+        const tipo = $(this).val();
+
+        // Ocultar todas as opções
+        $('.opcoes-tipo').hide();
+
+        // Mostrar opções relevantes
+        if (tipo === 'a_cada_6h') {
+            $('#opcoes_a_cada_6h').show();
+            $('#opcoes_a_cada_6h input').prop('required', true);
+            $('#opcoes_manha_tarde input, #opcoes_uma_vez_dia input').prop('required', false);
+        } else if (tipo === 'manha_tarde') {
+            $('#opcoes_manha_tarde').show();
+            $('#opcoes_manha_tarde input').prop('required', true);
+            $('#opcoes_a_cada_6h input, #opcoes_uma_vez_dia input').prop('required', false);
+        } else if (tipo === 'uma_vez_dia') {
+            $('#opcoes_uma_vez_dia').show();
+            $('#opcoes_uma_vez_dia input').prop('required', true);
+            $('#opcoes_a_cada_6h input, #opcoes_manha_tarde input').prop('required', false);
+        }
+    });
+
+    // Trigger inicial
+    $('#tipo_atualizacao').trigger('change');
+});
+
 function limparCache() {
     if (confirm('Tem certeza que deseja limpar o cache do sistema?')) {
         // Implementar limpeza de cache

@@ -298,17 +298,17 @@
             .then(data => {
                 todosMateriais = data;
                 console.log('📦 Materiais carregados:', todosMateriais.length);
-                
+
                 if (todosMateriais.length === 0) {
                     console.warn('⚠️ Nenhum material encontrado para este projeto!');
                     console.warn('💡 Dica: Cadastre materiais para o projeto ou selecione outro projeto');
                     alert('⚠️ Nenhum material disponível para este projeto!\n\nCadastre materiais primeiro ou selecione outro projeto.');
                 }
-                
+
                 // Se já tiver um tipo selecionado, filtrar
                 const tipoSelecionado = document.getElementById('tipo').value;
                 console.log('🏷️ Tipo selecionado:', tipoSelecionado);
-                
+
                 if (tipoSelecionado && todosMateriais.length > 0) {
                     console.log('✅ Filtrando por tipo:', tipoSelecionado);
                     filtrarMateriaisPorTipo(tipoSelecionado);
