@@ -46,6 +46,17 @@
                     <p class="form-control-static">{{ $contrato->descricao }}</p>
                 </div>
 
+                <div class="form-group">
+                    <label>Valor Total:</label>
+                    <p class="form-control-static">
+                        @if($contrato->valor_total)
+                            <strong>R$ {{ number_format($contrato->valor_total, 2, ',', '.') }}</strong>
+                        @else
+                            <span class="text-muted">N/A</span>
+                        @endif
+                    </p>
+                </div>
+
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">

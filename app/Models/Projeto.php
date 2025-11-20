@@ -22,6 +22,7 @@ class Projeto extends Model
         'cep',
         'cliente',
         'contrato',
+        'contrato_id',
         'valor_total',
         'data_inicio',
         'data_fim_prevista',
@@ -81,6 +82,23 @@ class Projeto extends Model
         return $this->belongsToMany(Empresa::class, 'projeto_empresa')
                     ->withPivot(['tipo_participacao', 'observacoes', 'ativo'])
                     ->withTimestamps();
+    }
+
+    /**
+     * Relacionamento com contrato
+     * Um projeto pertence a um contrato
+     */
+    public function contratoRelacionamento(): BelongsTo
+    {
+        return $this->belongsTo(Contrato::class, 'contrato_id');
+    }
+
+    /**
+     * Accessor para obter o número do contrato
+     */
+    public function getNumeroContratoAttribute()
+    {
+        return $this->contratoRelacionamento ? $this->contratoRelacionamento->numero : $this->contrato;
     }
 
     // Scopes

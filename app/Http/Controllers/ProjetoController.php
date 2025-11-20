@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Projeto;
 use App\Models\User;
+use App\Models\Contrato;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -27,7 +28,8 @@ class ProjetoController extends Controller
     public function create()
     {
         $usuarios = User::where('approval_status', 'approved')->get();
-        return view('diario-obras.projetos.create', compact('usuarios'));
+        $contratos = Contrato::ativo()->orderBy('numero')->get();
+        return view('diario-obras.projetos.create', compact('usuarios', 'contratos'));
     }
 
     /**
@@ -55,8 +57,23 @@ class ProjetoController extends Controller
             'observacoes' => 'nullable|string'
         ]);
 
+        $data = $request->all();
+
+        // Se um contrato_id foi selecionado, buscar o valor do contrato (mas permitir valor parcial)
+        if ($request->filled('contrato_id')) {
+            $contrato = Contrato::find($request->contrato_id);
+            if ($contrato) {
+                // Se não foi informado valor, usar o valor do contrato
+                if (!$request->filled('valor_total') && $contrato->valor_total) {
+                    $data['valor_total'] = $contrato->valor_total;
+                }
+                // Atualizar campo contrato (número) para exibição
+                $data['contrato'] = $contrato->numero;
+            }
+        }
+
         $projeto = Projeto::create([
-            ...$request->all(),
+            ...$data,
             'created_by' => Auth::id()
         ]);
 
@@ -82,7 +99,7 @@ class ProjetoController extends Controller
                 $query->orderBy('data_movimento', 'desc');
             },
             'fotos' => function($query) {
-                $query->orderBy('data_foto', 'desc');
+                $query->orderBy('data_captura', 'desc');
             },
             'empresas'
         ]);
@@ -96,7 +113,8 @@ class ProjetoController extends Controller
     public function edit(Projeto $projeto)
     {
         $usuarios = User::where('approval_status', 'approved')->get();
-        return view('diario-obras.projetos.edit', compact('projeto', 'usuarios'));
+        $contratos = Contrato::ativo()->orderBy('numero')->get();
+        return view('diario-obras.projetos.edit', compact('projeto', 'usuarios', 'contratos'));
     }
 
     /**
@@ -115,6 +133,7 @@ class ProjetoController extends Controller
             'cep' => 'nullable|string|max:10',
             'cliente' => 'required|string|max:255',
             'contrato' => 'nullable|string|max:255',
+            'contrato_id' => 'nullable|exists:contratos,id',
             'valor_total' => 'nullable|numeric|min:0',
             'data_inicio' => 'required|date',
             'data_fim_prevista' => 'nullable|date|after:data_inicio',
@@ -125,7 +144,22 @@ class ProjetoController extends Controller
             'observacoes' => 'nullable|string'
         ]);
 
-        $projeto->update($request->all());
+        $data = $request->all();
+
+        // Se um contrato_id foi selecionado, buscar o valor do contrato (mas permitir valor parcial)
+        if ($request->filled('contrato_id')) {
+            $contrato = Contrato::find($request->contrato_id);
+            if ($contrato) {
+                // Se não foi informado valor, usar o valor do contrato
+                if (!$request->filled('valor_total') && $contrato->valor_total) {
+                    $data['valor_total'] = $contrato->valor_total;
+                }
+                // Atualizar campo contrato (número) para exibição
+                $data['contrato'] = $contrato->numero;
+            }
+        }
+
+        $projeto->update($data);
 
         return redirect()->route('projetos.show', $projeto)
             ->with('success', 'Projeto atualizado com sucesso!');

@@ -250,7 +250,7 @@
                                                  alt="Foto da obra">
                                             <div class="card-body p-2">
                                                 <small class="text-muted">
-                                                    <i class="fas fa-calendar"></i> {{ $foto->data_foto->format('d/m/Y') }}
+                                                    <i class="fas fa-calendar"></i> {{ $foto->data_captura ? $foto->data_captura->format('d/m/Y') : 'N/A' }}
                                                 </small>
                                             </div>
                                         </div>
@@ -324,6 +324,7 @@ function verTodasFotos() {
 }
 </script>
 @endpush
+
 
 
 

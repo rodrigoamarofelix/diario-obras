@@ -59,6 +59,7 @@
                                     <th style="width: 10px">#</th>
                                     <th>Número</th>
                                     <th>Descrição</th>
+                                    <th>Valor</th>
                                     <th>Data Início</th>
                                     <th>Data Fim</th>
                                     <th>Gestor</th>
@@ -78,6 +79,13 @@
                                             @endif
                                         </td>
                                         <td>{{ Str::limit($item->descricao, 50) }}</td>
+                                        <td>
+                                            @if($item->valor_total)
+                                                R$ {{ number_format($item->valor_total, 2, ',', '.') }}
+                                            @else
+                                                <span class="text-muted">N/A</span>
+                                            @endif
+                                        </td>
                                         <td>{{ is_object($item->data_inicio) ? $item->data_inicio->format('d/m/Y') : ($item->data_inicio ?? 'N/A') }}</td>
                                         <td>{{ is_object($item->data_fim) ? $item->data_fim->format('d/m/Y') : ($item->data_fim ?? 'N/A') }}</td>
                                         <td>

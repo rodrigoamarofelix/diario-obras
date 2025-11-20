@@ -54,6 +54,14 @@
                         <textarea class="form-control" id="descricao" name="descricao" rows="3" required>{{ old('descricao') }}</textarea>
                     </div>
 
+                    <div class="form-group">
+                        <label for="valor_total">Valor Total (R$):</label>
+                        <input type="number" class="form-control" id="valor_total" name="valor_total"
+                               value="{{ old('valor_total') }}" step="0.01" min="0"
+                               placeholder="0.00">
+                        <small class="form-text text-muted">Valor total do contrato em reais</small>
+                    </div>
+
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">

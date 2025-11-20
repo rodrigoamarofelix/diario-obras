@@ -42,3 +42,4 @@ rm -rf ~/.nvm
 **Projeto está como estava antes de trabalhar no mobile!**
 
 
+

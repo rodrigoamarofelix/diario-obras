@@ -74,3 +74,4 @@ class AtividadeTesteSeeder extends Seeder
 
 
 
+

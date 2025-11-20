@@ -15,6 +15,7 @@ class Contrato extends Model
     protected $fillable = [
         'numero',
         'descricao',
+        'valor_total',
         'data_inicio',
         'data_fim',
         'gestor_id',
@@ -27,6 +28,7 @@ class Contrato extends Model
         return [
             'data_inicio' => 'date',
             'data_fim' => 'date',
+            'valor_total' => 'decimal:2',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
             'deleted_at' => 'datetime',
@@ -145,6 +147,15 @@ class Contrato extends Model
     public function anexos(): HasMany
     {
         return $this->hasMany(ContratoAnexo::class)->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * Relacionamento com projetos
+     * Um contrato pode ter vários projetos
+     */
+    public function projetos(): HasMany
+    {
+        return $this->hasMany(Projeto::class, 'contrato_id');
     }
 
     /**

@@ -63,8 +63,8 @@ class DiarioObrasController extends Controller
 
         // Carregar fotos do projeto
         $fotos = $projeto->fotos()
-            ->whereBetween('data_foto', [$dataInicio, $dataFim])
-            ->orderBy('data_foto', 'desc')
+            ->whereBetween('data_captura', [$dataInicio, $dataFim])
+            ->orderBy('data_captura', 'desc')
             ->get();
 
         $relatorio = [
@@ -465,7 +465,7 @@ class DiarioObrasController extends Controller
             'total_funcionarios' => $equipe->pluck('funcionario_id')->unique()->count(),
             'valor_materiais' => $materiais->sum('valor_total'),
             'total_fotos' => $projeto->fotos()
-                ->whereBetween('data_foto', [$dataInicio, $dataFim])
+                ->whereBetween('data_captura', [$dataInicio, $dataFim])
                 ->count()
         ];
     }

@@ -79,6 +79,7 @@ class ContratoController extends Controller
         $basicValidation = $request->validate([
             'numero' => 'required|string|max:255|unique:contratos,numero',
             'descricao' => 'required|string',
+            'valor_total' => 'nullable|numeric|min:0',
             'data_inicio' => 'required|date',
             'data_fim' => 'required|date|after:data_inicio',
             'gestor_id' => 'required|exists:pessoas,id',
@@ -175,6 +176,7 @@ class ContratoController extends Controller
         $request->validate([
             'numero' => 'required|string|max:255|unique:contratos,numero,' . $id,
             'descricao' => 'required|string',
+            'valor_total' => 'nullable|numeric|min:0',
             'data_inicio' => 'required|date',
             'data_fim' => 'required|date|after:data_inicio',
             'gestor_id' => 'required|exists:pessoas,id',

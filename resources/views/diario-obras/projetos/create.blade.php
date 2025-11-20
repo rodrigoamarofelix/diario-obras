@@ -34,7 +34,7 @@
                         <div class="card-header">
                             <h3 class="card-title">Informações do Projeto</h3>
                         </div>
-                        <form action="{{ route('diario-obras.projetos.store') }}" method="POST">
+                        <form action="{{ route('diario-obras.projetos.store') }}" method="POST" id="form-projeto">
                             @csrf
                             <div class="card-body">
                                 <div class="row">
@@ -180,23 +180,39 @@
                                     <!-- Informações do Projeto -->
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="contrato">Número do Contrato</label>
-                                            <input type="text" class="form-control @error('contrato') is-invalid @enderror"
-                                                   id="contrato" name="contrato" value="{{ old('contrato') }}">
-                                            @error('contrato')
+                                            <label for="contrato_id">Contrato</label>
+                                            <select class="form-control @error('contrato_id') is-invalid @enderror"
+                                                    id="contrato_id" name="contrato_id">
+                                                <option value="">Selecione um contrato</option>
+                                                @foreach($contratos as $contrato)
+                                                    <option value="{{ $contrato->id }}"
+                                                            data-valor="{{ $contrato->valor_total ?? 0 }}"
+                                                            data-numero="{{ $contrato->numero }}"
+                                                            {{ old('contrato_id') == $contrato->id ? 'selected' : '' }}>
+                                                        {{ $contrato->numero }} - {{ Str::limit($contrato->descricao, 50) }}
+                                                        @if($contrato->valor_total)
+                                                            (R$ {{ number_format($contrato->valor_total, 2, ',', '.') }})
+                                                        @endif
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            @error('contrato_id')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
+                                            <small class="form-text text-muted">Um contrato pode ter vários projetos</small>
                                         </div>
                                     </div>
 
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="valor_total">Valor Total (R$)</label>
-                                            <input type="number" step="0.01" class="form-control @error('valor_total') is-invalid @enderror"
-                                                   id="valor_total" name="valor_total" value="{{ old('valor_total') }}">
+                                            <label for="valor_total">Valor Total do Projeto (R$)</label>
+                                            <input type="text" class="form-control @error('valor_total') is-invalid @enderror"
+                                                   id="valor_total" name="valor_total"
+                                                   value="{{ old('valor_total') }}">
                                             @error('valor_total')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
+                                            <small class="form-text text-muted">O valor será preenchido automaticamente, mas pode ser ajustado se o projeto for parte do contrato</small>
                                         </div>
                                     </div>
 
@@ -424,6 +440,52 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     console.log('Eventos de CEP configurados com sucesso!');
+
+    // Preencher valor automaticamente ao selecionar contrato
+    const contratoSelect = document.getElementById('contrato_id');
+    const valorTotalInput = document.getElementById('valor_total');
+
+    if (contratoSelect && valorTotalInput) {
+        contratoSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const valor = selectedOption.getAttribute('data-valor');
+
+            // Se o campo valor estiver vazio, preencher automaticamente
+            if (!valorTotalInput.value && valor && parseFloat(valor) > 0) {
+                // Formatar valor com separador de milhares e decimais
+                const valorFormatado = parseFloat(valor).toLocaleString('pt-BR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                valorTotalInput.value = valorFormatado;
+            } else if (valor && parseFloat(valor) > 0 && !valorTotalInput.value) {
+                // Sugerir valor se estiver vazio
+                const valorFormatado = parseFloat(valor).toLocaleString('pt-BR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                valorTotalInput.value = valorFormatado;
+            }
+        });
+
+        // Se já houver um valor selecionado (old), preencher ao carregar
+        if (contratoSelect.value && !valorTotalInput.value) {
+            contratoSelect.dispatchEvent(new Event('change'));
+        }
+    }
+
+    // Converter valor formatado para número antes de enviar formulário
+    const formProjeto = document.getElementById('form-projeto');
+    if (formProjeto && valorTotalInput) {
+        formProjeto.addEventListener('submit', function(e) {
+            // Converter formato brasileiro (1.500.000,00) para formato numérico (1500000.00)
+            const valorFormatado = valorTotalInput.value;
+            if (valorFormatado) {
+                const valorNumerico = valorFormatado.replace(/\./g, '').replace(',', '.');
+                valorTotalInput.value = valorNumerico;
+            }
+        });
+    }
 });
 </script>
 @endpush
