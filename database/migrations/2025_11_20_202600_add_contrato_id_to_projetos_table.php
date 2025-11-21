@@ -12,12 +12,26 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Adicionar coluna contrato_id
-        Schema::table('projetos', function (Blueprint $table) {
-            if (!Schema::hasColumn('projetos', 'contrato_id')) {
-                $table->foreignId('contrato_id')->nullable()->after('contrato')->constrained('contratos')->onDelete('set null');
-            }
-        });
+        // Adicionar coluna contrato_id usando DB::statement para PostgreSQL
+        $columnExists = DB::selectOne("
+            SELECT column_name
+            FROM information_schema.columns
+            WHERE table_name = 'projetos'
+            AND column_name = 'contrato_id'
+        ");
+
+        if (!$columnExists) {
+            // Adicionar coluna
+            DB::statement('ALTER TABLE projetos ADD COLUMN contrato_id BIGINT NULL');
+
+            // Adicionar foreign key
+            DB::statement('
+                ALTER TABLE projetos
+                ADD CONSTRAINT projetos_contrato_id_foreign
+                FOREIGN KEY (contrato_id) REFERENCES contratos(id)
+                ON DELETE SET NULL
+            ');
+        }
 
         // Migrar dados existentes: buscar contrato pelo número e preencher contrato_id
         try {
@@ -47,11 +61,18 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('projetos', function (Blueprint $table) {
-            if (Schema::hasColumn('projetos', 'contrato_id')) {
-                $table->dropForeign(['contrato_id']);
-                $table->dropColumn('contrato_id');
-            }
-        });
+        $columnExists = DB::selectOne("
+            SELECT column_name
+            FROM information_schema.columns
+            WHERE table_name = 'projetos'
+            AND column_name = 'contrato_id'
+        ");
+
+        if ($columnExists) {
+            // Remover foreign key
+            DB::statement('ALTER TABLE projetos DROP CONSTRAINT IF EXISTS projetos_contrato_id_foreign');
+            // Remover coluna
+            DB::statement('ALTER TABLE projetos DROP COLUMN contrato_id');
+        }
     }
 };

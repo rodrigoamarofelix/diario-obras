@@ -185,8 +185,13 @@
                                                     id="contrato_id" name="contrato_id">
                                                 <option value="">Selecione um contrato</option>
                                                 @foreach($contratos as $contrato)
+                                                    @php
+                                                        $contratoData = $contratosComValorUsado->firstWhere('id', $contrato->id);
+                                                        $valorUsado = $contratoData['valor_usado'] ?? 0;
+                                                    @endphp
                                                     <option value="{{ $contrato->id }}"
                                                             data-valor="{{ $contrato->valor_total ?? 0 }}"
+                                                            data-valor-usado="{{ $valorUsado }}"
                                                             data-numero="{{ $contrato->numero }}"
                                                             {{ old('contrato_id') == $contrato->id ? 'selected' : '' }}>
                                                         {{ $contrato->numero }} - {{ Str::limit($contrato->descricao, 50) }}
@@ -203,16 +208,34 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <div class="form-group">
-                                            <label for="valor_total">Valor Total do Projeto (R$)</label>
-                                            <input type="text" class="form-control @error('valor_total') is-invalid @enderror"
-                                                   id="valor_total" name="valor_total"
-                                                   value="{{ old('valor_total') }}">
-                                            @error('valor_total')
+                                            <label for="valor_contrato">Valor do Contrato (R$)</label>
+                                            <input type="text" class="form-control" id="valor_contrato" readonly
+                                                   style="background-color: #e9ecef;">
+                                            <small class="form-text text-muted">Valor total do contrato selecionado</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="valor_total_projeto">Valor Total do Projeto (R$)</label>
+                                            <input type="text" class="form-control @error('valor_total_projeto') is-invalid @enderror"
+                                                   id="valor_total_projeto" name="valor_total_projeto"
+                                                   value="{{ old('valor_total_projeto') }}">
+                                            @error('valor_total_projeto')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
-                                            <small class="form-text text-muted">O valor será preenchido automaticamente, mas pode ser ajustado se o projeto for parte do contrato</small>
+                                            <small class="form-text text-muted">Valor total do projeto</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="valor_restante_contrato">Valor Restante do Contrato (R$)</label>
+                                            <input type="text" class="form-control" id="valor_restante_contrato" readonly
+                                                   style="background-color: #e9ecef;">
+                                            <small class="form-text text-muted">Valor restante disponível no contrato</small>
                                         </div>
                                     </div>
 
@@ -441,48 +464,120 @@ document.addEventListener('DOMContentLoaded', function() {
 
     console.log('Eventos de CEP configurados com sucesso!');
 
-    // Preencher valor automaticamente ao selecionar contrato
+    // Preencher valores automaticamente ao selecionar contrato
     const contratoSelect = document.getElementById('contrato_id');
-    const valorTotalInput = document.getElementById('valor_total');
+    const valorContratoInput = document.getElementById('valor_contrato');
+    const valorTotalProjetoInput = document.getElementById('valor_total_projeto');
+    const valorRestanteInput = document.getElementById('valor_restante_contrato');
 
-    if (contratoSelect && valorTotalInput) {
-        contratoSelect.addEventListener('change', function() {
-            const selectedOption = this.options[this.selectedIndex];
-            const valor = selectedOption.getAttribute('data-valor');
+    // Função para formatar valor
+    function formatarValor(valor) {
+        if (!valor || parseFloat(valor) <= 0) return '0,00';
+        return parseFloat(valor).toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
 
-            // Se o campo valor estiver vazio, preencher automaticamente
-            if (!valorTotalInput.value && valor && parseFloat(valor) > 0) {
-                // Formatar valor com separador de milhares e decimais
-                const valorFormatado = parseFloat(valor).toLocaleString('pt-BR', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                });
-                valorTotalInput.value = valorFormatado;
-            } else if (valor && parseFloat(valor) > 0 && !valorTotalInput.value) {
-                // Sugerir valor se estiver vazio
-                const valorFormatado = parseFloat(valor).toLocaleString('pt-BR', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                });
-                valorTotalInput.value = valorFormatado;
+    // Função para converter valor formatado para número
+    function converterParaNumero(valorFormatado) {
+        if (!valorFormatado) return 0;
+        return parseFloat(valorFormatado.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    // Função para calcular valor restante
+    function calcularValorRestante() {
+        const selectedOption = contratoSelect.options[contratoSelect.selectedIndex];
+        const valorUsado = parseFloat(selectedOption ? selectedOption.getAttribute('data-valor-usado') || 0 : 0);
+        calcularValorRestanteComValorUsado(valorUsado);
+    }
+
+    // Função para calcular valor restante com valor usado
+    function calcularValorRestanteComValorUsado(valorUsado) {
+        const valorContrato = converterParaNumero(valorContratoInput.value);
+        const valorProjeto = converterParaNumero(valorTotalProjetoInput.value);
+        const valorRestante = valorContrato - valorUsado - valorProjeto;
+        valorRestanteInput.value = formatarValor(valorRestante);
+    }
+
+    if (contratoSelect && valorContratoInput && valorTotalProjetoInput && valorRestanteInput) {
+        // Função para atualizar valores quando contrato muda
+        function atualizarValoresContrato() {
+            const selectedOption = contratoSelect.options[contratoSelect.selectedIndex];
+            if (!selectedOption || !selectedOption.value) {
+                valorContratoInput.value = '0,00';
+                valorRestanteInput.value = '0,00';
+                return;
             }
+
+            const valor = selectedOption.getAttribute('data-valor');
+            const valorUsado = parseFloat(selectedOption.getAttribute('data-valor-usado') || 0);
+
+            if (valor && parseFloat(valor) > 0) {
+                // Preencher valor do contrato (readonly)
+                valorContratoInput.value = formatarValor(valor);
+
+                // Se o campo valor do projeto estiver vazio, sugerir o valor restante do contrato
+                if (!valorTotalProjetoInput.value || valorTotalProjetoInput.value === '0,00') {
+                    const valorRestanteDisponivel = parseFloat(valor) - valorUsado;
+                    if (valorRestanteDisponivel > 0) {
+                        valorTotalProjetoInput.value = formatarValor(valorRestanteDisponivel);
+                    }
+                }
+
+                // Calcular valor restante
+                calcularValorRestanteComValorUsado(valorUsado);
+            } else {
+                valorContratoInput.value = '0,00';
+                valorRestanteInput.value = '0,00';
+            }
+        }
+
+        contratoSelect.addEventListener('change', atualizarValoresContrato);
+
+        // Calcular valor restante quando o valor do projeto mudar
+        valorTotalProjetoInput.addEventListener('input', function() {
+            calcularValorRestante();
         });
 
-        // Se já houver um valor selecionado (old), preencher ao carregar
-        if (contratoSelect.value && !valorTotalInput.value) {
-            contratoSelect.dispatchEvent(new Event('change'));
+        valorTotalProjetoInput.addEventListener('blur', function() {
+            // Formatar o valor ao sair do campo
+            const valorNumerico = converterParaNumero(this.value);
+            this.value = formatarValor(valorNumerico);
+            calcularValorRestante();
+        });
+
+        // Se já houver um valor selecionado (old ou ao carregar), preencher ao carregar
+        // Usar DOMContentLoaded ou window.onload para garantir que tudo está carregado
+        function inicializarValores() {
+            if (contratoSelect.value) {
+                atualizarValoresContrato();
+            } else {
+                // Mesmo sem contrato selecionado, inicializar campos
+                valorContratoInput.value = '0,00';
+                valorRestanteInput.value = '0,00';
+            }
+        }
+
+        // Executar quando a página carregar
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                setTimeout(inicializarValores, 200);
+            });
+        } else {
+            setTimeout(inicializarValores, 200);
         }
     }
 
     // Converter valor formatado para número antes de enviar formulário
     const formProjeto = document.getElementById('form-projeto');
-    if (formProjeto && valorTotalInput) {
+    if (formProjeto && valorTotalProjetoInput) {
         formProjeto.addEventListener('submit', function(e) {
             // Converter formato brasileiro (1.500.000,00) para formato numérico (1500000.00)
-            const valorFormatado = valorTotalInput.value;
+            const valorFormatado = valorTotalProjetoInput.value;
             if (valorFormatado) {
                 const valorNumerico = valorFormatado.replace(/\./g, '').replace(',', '.');
-                valorTotalInput.value = valorNumerico;
+                valorTotalProjetoInput.value = valorNumerico;
             }
         });
     }

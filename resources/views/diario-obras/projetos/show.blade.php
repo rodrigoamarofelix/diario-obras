@@ -101,14 +101,20 @@
                                             <td>{{ $projeto->data_fim_prevista ? $projeto->data_fim_prevista->format('d/m/Y') : 'N/A' }}</td>
                                         </tr>
                                         <tr>
-                                            <td><strong>Data Real:</strong></td>
-                                            <td>{{ $projeto->data_fim_real ? $projeto->data_fim_real->format('d/m/Y') : 'N/A' }}</td>
+                                            <td><strong>Data de Conclusão Real:</strong></td>
+                                            <td>
+                                                @if($projeto->data_fim_real)
+                                                    {{ $projeto->data_fim_real->format('d/m/Y') }}
+                                                @else
+                                                    <span class="text-muted">Projeto ainda não concluído</span>
+                                                @endif
+                                            </td>
                                         </tr>
                                         <tr>
-                                            <td><strong>Valor Total:</strong></td>
+                                            <td><strong>Valor Total do Projeto:</strong></td>
                                             <td>
-                                                @if($projeto->valor_total)
-                                                    R$ {{ number_format($projeto->valor_total, 2, ',', '.') }}
+                                                @if($projeto->valor_total_projeto)
+                                                    R$ {{ number_format($projeto->valor_total_projeto, 2, ',', '.') }}
                                                 @else
                                                     N/A
                                                 @endif
@@ -238,6 +244,201 @@
                                         <div class="alert alert-info">
                                             <i class="fas fa-info-circle"></i>
                                             Nenhuma empresa associada a este projeto.
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- Contrato Relacionado -->
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <h5><i class="fas fa-file-contract"></i> Contrato Relacionado</h5>
+                                    @if($projeto->contratoRelacionamento)
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <table class="table table-sm table-borderless mb-0">
+                                                            <tr>
+                                                                <td><strong>Número do Contrato:</strong></td>
+                                                                <td>
+                                                                    <a href="{{ route('contrato.show', $projeto->contratoRelacionamento) }}" class="text-primary">
+                                                                        {{ $projeto->contratoRelacionamento->numero }}
+                                                                    </a>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><strong>Descrição:</strong></td>
+                                                                <td>{{ $projeto->contratoRelacionamento->descricao }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><strong>Valor do Contrato:</strong></td>
+                                                                <td>
+                                                                    @if($projeto->contratoRelacionamento->valor_total)
+                                                                        <strong class="text-success">R$ {{ number_format($projeto->contratoRelacionamento->valor_total, 2, ',', '.') }}</strong>
+                                                                    @else
+                                                                        <span class="text-muted">N/A</span>
+                                                                    @endif
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <table class="table table-sm table-borderless mb-0">
+                                                            <tr>
+                                                                <td><strong>Data de Início:</strong></td>
+                                                                <td>
+                                                                    @if($projeto->contratoRelacionamento->data_inicio)
+                                                                        @php
+                                                                            $dataInicio = $projeto->contratoRelacionamento->data_inicio;
+                                                                            if (is_string($dataInicio)) {
+                                                                                $dataInicio = \Carbon\Carbon::parse($dataInicio);
+                                                                            }
+                                                                        @endphp
+                                                                        {{ $dataInicio->format('d/m/Y') }}
+                                                                    @else
+                                                                        N/A
+                                                                    @endif
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><strong>Data de Fim:</strong></td>
+                                                                <td>
+                                                                    @if($projeto->contratoRelacionamento->data_fim)
+                                                                        @php
+                                                                            $dataFim = $projeto->contratoRelacionamento->data_fim;
+                                                                            if (is_string($dataFim)) {
+                                                                                $dataFim = \Carbon\Carbon::parse($dataFim);
+                                                                            }
+                                                                        @endphp
+                                                                        {{ $dataFim->format('d/m/Y') }}
+                                                                    @else
+                                                                        N/A
+                                                                    @endif
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><strong>Status:</strong></td>
+                                                                <td>
+                                                                    <span class="badge badge-{{
+                                                                        $projeto->contratoRelacionamento->status == 'ativo' ? 'success' :
+                                                                        ($projeto->contratoRelacionamento->status == 'inativo' ? 'secondary' :
+                                                                        ($projeto->contratoRelacionamento->status == 'vencido' ? 'danger' : 'warning'))
+                                                                    }}">
+                                                                        {{ $projeto->contratoRelacionamento->status_formatado }}
+                                                                    </span>
+                                                                </td>
+                                                            </tr>
+                                                            @if($projeto->contratoRelacionamento->valor_total && $projeto->valor_total_projeto)
+                                                                @php
+                                                                    $valorUsadoOutrosProjetos = \App\Models\Projeto::where('contrato_id', $projeto->contrato_id)
+                                                                        ->where('id', '!=', $projeto->id)
+                                                                        ->sum('valor_total_projeto');
+                                                                    $valorRestante = $projeto->contratoRelacionamento->valor_total - $valorUsadoOutrosProjetos - $projeto->valor_total_projeto;
+                                                                @endphp
+                                                                <tr>
+                                                                    <td><strong>Valor Restante:</strong></td>
+                                                                    <td>
+                                                                        <strong class="{{ $valorRestante >= 0 ? 'text-success' : 'text-danger' }}">
+                                                                            R$ {{ number_format($valorRestante, 2, ',', '.') }}
+                                                                        </strong>
+                                                                    </td>
+                                                                </tr>
+                                                            @endif
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                                <div class="mt-3">
+                                                    <a href="{{ route('contrato.show', $projeto->contratoRelacionamento) }}" class="btn btn-sm btn-primary">
+                                                        <i class="fas fa-eye"></i> Ver Detalhes do Contrato
+                                                    </a>
+                                                    <a href="{{ route('contrato.edit', $projeto->contratoRelacionamento) }}" class="btn btn-sm btn-warning">
+                                                        <i class="fas fa-edit"></i> Editar Contrato
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle"></i>
+                                            Nenhum contrato associado a este projeto.
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- Histórico de Status -->
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <h5><i class="fas fa-history"></i> Histórico de Status ({{ $projeto->historicoStatus->count() }})</h5>
+                                    @if($projeto->historicoStatus->count() > 0)
+                                        <div class="table-responsive">
+                                            <table class="table table-striped table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Data/Hora</th>
+                                                        <th>Status Anterior</th>
+                                                        <th>Status Novo</th>
+                                                        <th>Data Conclusão Anterior</th>
+                                                        <th>Data Conclusão Nova</th>
+                                                        <th>Usuário</th>
+                                                        <th>Observações</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach($projeto->historicoStatus as $historico)
+                                                    <tr>
+                                                        <td>
+                                                            <small>{{ $historico->created_at->format('d/m/Y H:i') }}</small>
+                                                        </td>
+                                                        <td>
+                                                            @if($historico->status_anterior)
+                                                                <span class="badge badge-secondary">
+                                                                    {{ $historico->status_anterior_formatado }}
+                                                                </span>
+                                                            @else
+                                                                <span class="text-muted">-</span>
+                                                            @endif
+                                                        </td>
+                                                        <td>
+                                                            <span class="badge badge-{{
+                                                                $historico->status_novo == 'concluido' ? 'success' :
+                                                                ($historico->status_novo == 'em_andamento' ? 'warning' :
+                                                                ($historico->status_novo == 'planejamento' ? 'secondary' :
+                                                                ($historico->status_novo == 'pausado' ? 'info' : 'danger')))
+                                                            }}">
+                                                                {{ $historico->status_novo_formatado }}
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            @if($historico->data_fim_real_anterior)
+                                                                <small>{{ $historico->data_fim_real_anterior->format('d/m/Y') }}</small>
+                                                            @else
+                                                                <span class="text-muted">-</span>
+                                                            @endif
+                                                        </td>
+                                                        <td>
+                                                            @if($historico->data_fim_real_nova)
+                                                                <small class="text-success">{{ $historico->data_fim_real_nova->format('d/m/Y') }}</small>
+                                                            @else
+                                                                <span class="text-muted">-</span>
+                                                            @endif
+                                                        </td>
+                                                        <td>
+                                                            <small>{{ $historico->usuario->name ?? 'N/A' }}</small>
+                                                        </td>
+                                                        <td>
+                                                            <small class="text-muted">{{ $historico->observacoes ?? '-' }}</small>
+                                                        </td>
+                                                    </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    @else
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle"></i>
+                                            Nenhum histórico de mudança de status registrado.
                                         </div>
                                     @endif
                                 </div>

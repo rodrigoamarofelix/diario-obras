@@ -24,6 +24,7 @@ class Projeto extends Model
         'contrato',
         'contrato_id',
         'valor_total',
+        'valor_total_projeto',
         'data_inicio',
         'data_fim_prevista',
         'data_fim_real',
@@ -39,6 +40,7 @@ class Projeto extends Model
         'data_fim_prevista' => 'date',
         'data_fim_real' => 'date',
         'valor_total' => 'decimal:2',
+        'valor_total_projeto' => 'decimal:2',
     ];
 
     // Relacionamentos
@@ -91,6 +93,14 @@ class Projeto extends Model
     public function contratoRelacionamento(): BelongsTo
     {
         return $this->belongsTo(Contrato::class, 'contrato_id');
+    }
+
+    /**
+     * Relacionamento com histórico de status
+     */
+    public function historicoStatus(): HasMany
+    {
+        return $this->hasMany(ProjetoStatusHistorico::class)->orderBy('created_at', 'desc');
     }
 
     /**
